@@ -1421,16 +1421,17 @@
       }
     }).catch(() => {});
 
-  // 3. حقن اختيار لون الواجهة جوه لوحة التحكم فقط
-  window.addEventListener("DOMContentLoaded", () => {
+  // 3. تهيئة الألوان + إخفاء زرار "إدارة" + تفعيل الـ 5 ضغطات على اللوجو
+  function initCustomFeatures() {
     const savedIdx = parseInt(localStorage.getItem("aura_theme_idx") || "0");
     if (savedIdx !== 0) applyTheme(savedIdx);
 
-    // البحث عن نافذة لوحة التحكم لإضافة شريط الألوان بداخلها
+    // إضافة شريط الألوان جوه لوحة التحكم فقط
     const adminPanel = document.querySelector("#admin-modal, #admin-panel, .admin-modal, [id*='admin']");
-    if (adminPanel) {
+    if (adminPanel && !document.getElementById("aura-theme-box")) {
       const targetBox = adminPanel.querySelector(".modal-content, .admin-body, div") || adminPanel;
       const themeBox = document.createElement("div");
+      themeBox.id = "aura-theme-box";
       themeBox.style.cssText = "margin:12px 0;padding:10px;border:1px solid #d4af37;border-radius:10px;background:rgba(0,0,0,0.2);text-align:right;";
       themeBox.innerHTML = `<div style="font-weight:bold;margin-bottom:8px;font-size:14px;">🎨 لون واجهة التطبيق للزوار:</div>`;
 
@@ -1453,26 +1454,20 @@
 
       targetBox.prepend(themeBox);
     }
-  });
-})();
-</script>
-(function() {
-  window.addEventListener("DOMContentLoaded", () => {
-    // 1. البحث عن زرار أو كلمة "الإدارة" تحت وإخفاؤها وحفظ وظيفتها
+
+    // إخفاء زرار "إدارة" أو "الإدارة" وحفظ وظيفته
     let openAdminAction = null;
     const allElements = document.querySelectorAll("button, a, span, div");
-    
     allElements.forEach(el => {
-      if (el.children.length === 0 && el.textContent.trim().includes("الإدارة")) {
-        // حفظ الزرار الأصلي عشان نشغله لما تدوس على اللوجو
+      const txt = el.textContent.trim();
+      if (el.children.length === 0 && (txt === "إدارة" || txt === "الإدارة")) {
         const clickable = el.closest("button, a") || el;
         openAdminAction = () => clickable.click();
-        // إخفاء الكلمة/الزرار تماماً من الشاشة
         clickable.style.display = "none";
       }
     });
 
-    // 2. تفعيل الـ 5 ضغطات المتتالية على اللوجو
+    // تفعيل الـ 5 ضغطات المتتالية على اللوجو
     const logo = document.querySelector("header img, nav img, .logo, [alt*='AURA'], [alt*='اورا']") || document.querySelector("img");
     let tapCount = 0;
     let tapTimer = null;
@@ -1482,7 +1477,6 @@
       logo.addEventListener("click", () => {
         tapCount++;
         clearTimeout(tapTimer);
-        
         if (tapCount >= 5) {
           tapCount = 0;
           if (openAdminAction) {
@@ -1491,12 +1485,17 @@
             openAdminModal();
           }
         } else {
-          // تصفير العداد لو عدى ثانيتين بين الضغطات
           tapTimer = setTimeout(() => { tapCount = 0; }, 2000);
         }
       });
     }
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initCustomFeatures);
+  } else {
+    initCustomFeatures();
+  }
 })();
 </script>
 </body>
