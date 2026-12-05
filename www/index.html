@@ -1320,5 +1320,34 @@
     updateAdminBookingCount();
     initFirebase();
   </script>
+<script>
+(function() {
+  const CLOUD_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_data.json";
+  
+  // 1. مراقبة أي حفظ بيحصل في لوحة التحكم ورفعه للسحابة فوراً
+  const originalSetItem = localStorage.setItem;
+  localStorage.setItem = function(key, value) {
+    originalSetItem.apply(this, arguments);
+    fetch(CLOUD_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: key, value: value, updatedAt: Date.now() })
+    }).catch(e => console.error("Sync upload error:", e));
+  };
+
+  // 2. أول ما أي عميل يفتح التطبيق أو الموقع يجيب آخر تعديل من السحابة
+  fetch(CLOUD_URL)
+    .then(res => res.json())
+    .then(cloud => {
+      if (cloud && cloud.key && cloud.value) {
+        const currentLocal = localStorage.getItem(cloud.key);
+        if (currentLocal !== cloud.value) {
+          originalSetItem.call(localStorage, cloud.key, cloud.value);
+          location.reload();
+        }
+      }
+    }).catch(e => console.log("Offline mode"));
+})();
+</script>
 </body>
 </html>
