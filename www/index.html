@@ -1407,8 +1407,7 @@
 
   const savedIdx = parseInt(localStorage.getItem("aura_theme_idx") || "0");
   if (savedIdx !== 0) applyTheme(savedIdx);
-
-  // 3. المراقب الشامل (إخفاء زرار إدارة + إزالة جملة الحفظ المحلي + حقن الألوان جوه لوحة التحكم)
+// 3. المراقب الشامل (إخفاء زرار إدارة + تعديل حالة السحابة + وضع الألوان جوه لوحة التحكم)
   let openAdminAction = null;
   setInterval(() => {
     // أ. إخفاء زرار إدارة اللي تحت وحفظ وظيفته
@@ -1420,33 +1419,39 @@
       }
     });
 
-    // ب. استبدال جملة "وضع الحفظ المحلي..." بحالة المزامنة السحابية الحقيقية
-    document.querySelectorAll("p, span, div, small").forEach(el => {
-      if (el.children.length === 0 && el.textContent.includes("وضع الحفظ المحلي")) {
-        el.textContent = "☁️ متصل بالسحابة — التعديلات تُحفظ وتظهر لجميع الزبائن تلقائياً";
-        el.style.color = "#10b981";
-        el.style.fontWeight = "bold";
+    // ب. تحديث شارة "حفظ محلي" وجملة "وضع الحفظ المحلي" جوه لوحة التحكم
+    document.querySelectorAll("span, p, div").forEach(el => {
+      if (el.children.length === 0) {
+        if (el.textContent.trim() === "حفظ محلي") {
+          el.textContent = "متصل بالسحابة ☁️";
+          el.style.background = "#10b981";
+          el.style.color = "#fff";
+        }
+        if (el.textContent.includes("وضع الحفظ المحلي")) {
+          el.innerHTML = 'الحالة الحالية: <strong style="color:#059669;">متصل بالسحابة (Firebase) — التعديلات تُحفظ وتسمّع عند كل الزباين تلقائياً ✅</strong>';
+        }
       }
     });
 
-    // ج. حقن شريط الألوان جوه لوحة التحكم أول ما تفتح
-    const visibleModal = Array.from(document.querySelectorAll("div, section")).find(el => 
+    // ج. وضع شريط الألوان جوه لوحة التحكم نفسها (تحت شريط التبويبات مباشرة)
+    const tabsBar = Array.from(document.querySelectorAll("div")).find(el => 
       el.offsetParent !== null && 
-      (el.textContent.includes("لوحة التحكم") || el.textContent.includes("إدارة المنيو") || el.textContent.includes("الأقسام")) &&
-      el.clientHeight > 200 && el.clientWidth > 250
+      el.textContent.includes("المنيو والأسعار") && 
+      el.textContent.includes("الإعدادات والربط") &&
+      el.clientHeight < 100
     );
 
-    if (visibleModal && !document.getElementById("aura-theme-box")) {
+    if (tabsBar && !document.getElementById("aura-theme-box")) {
       const themeBox = document.createElement("div");
       themeBox.id = "aura-theme-box";
-      themeBox.style.cssText = "margin:10px 0 15px;padding:12px;border:1px solid #d4af37;border-radius:12px;background:rgba(0,0,0,0.45);text-align:right;";
-      themeBox.innerHTML = `<div style="font-weight:bold;margin-bottom:8px;font-size:14px;color:#d4af37;">🎨 تغيير لون واجهة الموقع للزوار:</div>`;
+      themeBox.style.cssText = "margin:15px auto;max-width:95%;padding:14px 18px;border:1px solid #d4af37;border-radius:16px;background:#ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.06);text-align:right;";
+      themeBox.innerHTML = `<div style="font-weight:bold;margin-bottom:10px;font-size:14px;color:#064e3b;">🎨 تغيير لون واجهة الموقع للزوار:</div>`;
 
       themes.forEach((t, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = t.name;
-        btn.style.cssText = `margin:4px;padding:6px 12px;border-radius:8px;border:1px solid ${t.accent};background:${t.bg};color:${t.text};cursor:pointer;font-size:12px;font-weight:bold;`;
+        btn.style.cssText = `margin:4px;padding:7px 14px;border-radius:10px;border:1px solid ${t.accent};background:${t.bg};color:${t.text};cursor:pointer;font-size:13px;font-weight:bold;`;
         btn.onclick = (e) => {
           e.preventDefault();
           originalSetItem.call(localStorage, "aura_theme_idx", idx.toString());
@@ -1460,7 +1465,7 @@
         themeBox.appendChild(btn);
       });
 
-      visibleModal.prepend(themeBox);
+      tabsBar.parentNode.insertBefore(themeBox, tabsBar.nextSibling);
     }
   }, 300);
 
