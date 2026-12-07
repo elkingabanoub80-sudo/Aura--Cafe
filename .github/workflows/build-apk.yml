@@ -1,12 +1,12 @@
-name: Build AURA CAFE Android APK
+name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  build-apk:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -24,46 +24,28 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies & Google Auth
+      - name: Install dependencies
         run: |
-          npm install
-          npm install @codetrix-studio/capacitor-google-auth
+          npm install @capacitor/core @capacitor/cli @capacitor/android @codetrix-studio/capacitor-google-auth
 
-     - name: Add Android platform if missing & sync
-    run: |
-      if [ ! -d "android" ]; then
-        npx cap add android
-      fi
-      if [ -f "google-services.json" ]; then
-        cp google-services.json android/app/google-services.json
-      fi
-      npx cap sync android
-      node -e '
-        const fs = require("fs");
-        const p = "android/app/src/main/res/values/strings.xml";
-        let xml = fs.readFileSync(p, "utf8");
-        if (!xml.includes("server_client_id")) {
-          xml = xml.replace("</resources>", "    <string name=\"server_client_id\">80688321452-bggeshsgsuuchtg6soq7g160f9os48d4.apps.googleusercontent.com</string>\n</resources>");
-          fs.writeFileSync(p, xml);
-        }
-      '
-
-      - name: Apply App Launcher Icon from www/icon.png
+      - name: Add Android platform if missing & sync
         run: |
-          if [ -f "www/icon.png" ]; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
-            rm -rf android/app/src/main/res/mipmap-anydpi-v26
-            sizes=("mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192")
-            for entry in "${sizes[@]}"; do
-              density="${entry%%:*}"
-              px="${entry##*:}"
-              dir="android/app/src/main/res/mipmap-$density"
-              mkdir -p "$dir"
-              convert www/icon.png -resize "${px}x${px}" "$dir/ic_launcher.png"
-              convert www/icon.png -resize "${px}x${px}" "$dir/ic_launcher_round.png"
-              convert www/icon.png -resize "${px}x${px}" "$dir/ic_launcher_foreground.png"
-            done
+          if [ ! -d "android" ]; then
+            npx cap add android
           fi
+          if [ -f "google-services.json" ]; then
+            cp google-services.json android/app/google-services.json
+          fi
+          npx cap sync android
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/res/values/strings.xml";
+            let xml = fs.readFileSync(p, "utf8");
+            if (!xml.includes("server_client_id")) {
+              xml = xml.replace("</resources>", "    <string name=\"server_client_id\">80688321452-bggeshsgsuuchtg6soq7g160f9os48d4.apps.googleusercontent.com</string>\n</resources>");
+              fs.writeFileSync(p, xml);
+            }
+          '
 
       - name: Build Debug APK
         run: |
