@@ -34,6 +34,9 @@ jobs:
           if [ ! -d "android" ]; then
             npx cap add android
           fi
+          if [ -f "google-services.json" ]; then
+            cp google-services.json android/app/google-services.json
+          fi
           npx cap sync android
 
       - name: Apply App Launcher Icon from www/icon.png
@@ -58,11 +61,6 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
-      - name: Print Debug SHA-1
-        run: |
-          cd android
-          ./gradlew signingReport | grep -i "SHA1:" | head -n 2 || true
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
