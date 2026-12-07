@@ -1428,12 +1428,37 @@
     modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
 
     // الدخول بجوجل (Gmail)
-    document.getElementById("aura-google-btn").onclick = () => {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      auth.signInWithPopup(provider).then(() => {
-        modal.style.display = "none";
-        showAdminToast("تم تسجيل الدخول بنجاح ✅");
-      }).catch(err => showErr("تعذر الدخول بجوجل: " + err.message));
+  document.getElementById("aura-google-btn").onclick = async () => {
+      const cap = window.Capacitor;
+      const isNative = cap && ((cap.isNativePlatform && cap.isNativePlatform()) || cap.platform === "android" || cap.platform === "ios");
+      if (isNative) {
+        try {
+          const GoogleAuth = cap.Plugins && cap.Plugins.GoogleAuth;
+          if (!GoogleAuth) {
+            showErr("إضافة GoogleAuth غير محملة في التطبيق (تأكد من npx cap sync).");
+            return;
+          }
+          await GoogleAuth.initialize({
+            clientId: "80688321452-bggeshsgsuuchtg6soq7g160f9os48d4.apps.googleusercontent.com",
+            scopes: ["profile", "email"],
+            grantOfflineAccess: true
+          });
+          const googleUser = await GoogleAuth.signIn();
+          const idToken = googleUser.authentication ? googleUser.authentication.idToken : googleUser.idToken;
+          const credential = firebase.auth.GoogleAuthProvider.credential(idToken);
+          await auth.signInWithCredential(credential);
+          modal.style.display = "none";
+          showAdminToast("تم تسجيل الدخول بنجاح ✅");
+        } catch (err) {
+          showErr("خطأ جوجل أندرويد: " + (err.message || err.error || JSON.stringify(err)));
+        }
+      } else {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).then(() => {
+          modal.style.display = "none";
+          showAdminToast("تم تسجيل الدخول بنجاح ✅");
+        }).catch(err => showErr("تعذر الدخول بجوجل: " + err.message));
+      }
     };
 
     // الدخول بالإيميل والباسورد
