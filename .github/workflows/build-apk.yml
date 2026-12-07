@@ -37,13 +37,20 @@ jobs:
             cp google-services.json android/app/google-services.json
           fi
           npx cap sync android
-          node -e 'const fs=require("fs"),p="android/app/src/main/res/values/strings.xml";let x=fs.readFileSync(p,"utf8");if(!x.includes("server_client_id")){x=x.replace("</resources>","    <string name=\"server_client_id\">80688321452-bggeshsgsuuchtg6soq7g160f9os48d4.apps.googleusercontent.com</string>\n</resources>");fs.writeFileSync(p,x);}'
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/res/values/strings.xml";
+            let x = fs.readFileSync(p, "utf8");
+            if (!x.includes("server_client_id")) {
+              x = x.replace("</resources>", "    <string name=\"server_client_id\">80688321452-bggeshsgsuuchtg6soq7g160f9os48d4.apps.googleusercontent.com</string>\n</resources>");
+              fs.writeFileSync(p, x);
+            }
+          '
 
-      - name: Print Debug SHA-1 & Build APK
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew signingReport | grep -A 5 "Variant: debug"
           ./gradlew assembleDebug
 
       - name: Upload APK Artifact
