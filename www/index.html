@@ -1320,10 +1320,88 @@
     updateAdminBookingCount();
     // initFirebase()
   </script>
+<!-- مكتبات Firebase Auth -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
 <script>
 (function() {
+  const firebaseConfig = {
+    apiKey: "AIzaSyATMgOMMjU6cnFqiYzT606UpNEdwz56U0w",
+    authDomain: "aura2026-78ff0.firebaseapp.com",
+    databaseURL: "https://aura2026-78ff0-default-rtdb.firebaseio.com",
+    projectId: "aura2026-78ff0"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+
   const CLOUD_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_data.json";
   const THEME_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_theme.json";
+  const ADMINS_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_admins.json";
+
+  const SUPER_ADMIN = "elkingabanoub80@gmail.com";
+  let extraAdmins = [];
+  let currentUser = null;
+
+  function isAdmin() {
+    if (!currentUser || !currentUser.email) return false;
+    const mail = currentUser.email.toLowerCase().trim();
+    return mail === SUPER_ADMIN || extraAdmins.includes(mail);
+  }
+
+  function isAdminPanelOpen() {
+    return Array.from(document.querySelectorAll("div, section")).some(el =>
+      el.offsetParent !== null &&
+      el.textContent.includes("لوحة تحكم أورا كافيه") &&
+      el.clientHeight > 200
+    );
+  }
+
+  function showAdminToast(msg) {
+    if (!isAdmin() || !isAdminPanelOpen()) return;
+    let toast = document.getElementById("aura-sync-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "aura-sync-toast";
+      toast.style.cssText = "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#065f46;color:#fff;padding:12px 24px;border-radius:30px;font-family:inherit;font-size:14px;font-weight:bold;box-shadow:0 4px 15px rgba(0,0,0,0.4);z-index:999999;border:2px solid #d4af37;transition:opacity 0.3s;";
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.opacity = "1";
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { toast.style.opacity = "0"; }, 2200);
+  }
+
+  fetch(ADMINS_URL).then(r => r.json()).then(list => {
+    if (Array.isArray(list)) extraAdmins = list.map(e => e.toLowerCase().trim());
+  }).catch(() => {});
+
+  const originalSetItem = localStorage.setItem;
+  let syncTimer = null;
+  localStorage.setItem = function(key, value) {
+    originalSetItem.apply(this, arguments);
+    if (key === "aura_theme_idx" || key.includes("cart") || key.includes("booking")) return;
+    if (!isAdmin() || !isAdminPanelOpen()) return;
+
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      const allData = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k !== "aura_theme_idx" && !k.includes("cart")) {
+          allData[k] = localStorage.getItem(k);
+        }
+      }
+      fetch(CLOUD_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ allData: allData, updatedAt: Date.now() })
+      }).then(res => {
+        if (res.ok) showAdminToast("تم الحفظ والمزامنة بنجاح ✅");
+      }).catch(() => {});
+    }, 300);
+  };
 
   const themes = [
     { name: "زمردي وذهبي (الأصلي)", bg: "#042f2e", text: "#ffffff", accent: "#d4af37" },
@@ -1331,20 +1409,6 @@
     { name: "كلاسيك دافئ", bg: "#1c1917", text: "#fafaf9", accent: "#f59e0b" },
     { name: "فاتح عصري", bg: "#f8fafc", text: "#0f172a", accent: "#059669" }
   ];
-
-  function showToast(msg) {
-    let toast = document.getElementById("aura-sync-toast");
-    if (!toast) {
-      toast = document.createElement("div");
-      toast.id = "aura-sync-toast";
-      toast.style.cssText = "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#065f46;color:#fff;padding:12px 24px;border-radius:30px;font-family:inherit;font-size:15px;font-weight:bold;box-shadow:0 4px 15px rgba(0,0,0,0.4);z-index:999999;border:2px solid #d4af37;transition:opacity 0.3s;";
-      document.body.appendChild(toast);
-    }
-    toast.textContent = msg;
-    toast.style.opacity = "1";
-    clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => { toast.style.opacity = "0"; }, 2500);
-  }
 
   function applyTheme(idx) {
     const t = themes[idx] || themes[0];
@@ -1355,45 +1419,15 @@
     document.documentElement.style.setProperty("--primary-color", t.accent);
   }
 
-  // 1. الرفع الفوري للسحابة عند أي حفظ
-  const originalSetItem = localStorage.setItem;
-  let syncTimer = null;
-  localStorage.setItem = function(key, value) {
-    originalSetItem.apply(this, arguments);
-    if (key === "aura_theme_idx") return;
-
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => {
-      const allData = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k !== "aura_theme_idx") allData[k] = localStorage.getItem(k);
-      }
-      fetch(CLOUD_URL, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ allData: allData, updatedAt: Date.now() })
-      }).then(res => {
-        if (res.ok) showToast("تم الحفظ والمزامنة بنجاح ✅");
-      }).catch(() => {});
-    }, 200);
-  };
-
-  // 2. جلب البيانات واللون من السحابة للزباين
   fetch(CLOUD_URL).then(r => r.json()).then(cloud => {
-    if (cloud) {
+    if (cloud && cloud.allData) {
       let changed = false;
-      if (cloud.allData) {
-        Object.keys(cloud.allData).forEach(k => {
-          if (localStorage.getItem(k) !== cloud.allData[k]) {
-            originalSetItem.call(localStorage, k, cloud.allData[k]);
-            changed = true;
-          }
-        });
-      } else if (cloud.key && cloud.value && localStorage.getItem(cloud.key) !== cloud.value) {
-        originalSetItem.call(localStorage, cloud.key, cloud.value);
-        changed = true;
-      }
+      Object.keys(cloud.allData).forEach(k => {
+        if (localStorage.getItem(k) !== cloud.allData[k]) {
+          originalSetItem.call(localStorage, k, cloud.allData[k]);
+          changed = true;
+        }
+      });
       if (changed) location.reload();
     }
   }).catch(() => {});
@@ -1407,10 +1441,103 @@
 
   const savedIdx = parseInt(localStorage.getItem("aura_theme_idx") || "0");
   if (savedIdx !== 0) applyTheme(savedIdx);
-// 3. المراقب الشامل (إخفاء زرار إدارة + تعديل حالة السحابة + وضع الألوان جوه لوحة التحكم)
+
+  function createAuthUI() {
+    if (document.getElementById("aura-auth-btn")) return;
+
+    const authBtn = document.createElement("button");
+    authBtn.id = "aura-auth-btn";
+    authBtn.style.cssText = "position:fixed;bottom:18px;left:18px;z-index:9998;background:#064e3b;color:#fff;border:1.5px solid #d4af37;padding:9px 16px;border-radius:25px;font-family:inherit;font-size:13px;font-weight:bold;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.35);display:flex;align-items:center;gap:6px;";
+    authBtn.textContent = "👤 تسجيل الدخول";
+    document.body.appendChild(authBtn);
+
+    const modal = document.createElement("div");
+    modal.id = "aura-auth-modal";
+    modal.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;align-items:center;justify-content:center;padding:16px;";
+    modal.innerHTML = `
+      <div style="background:#042f2e;border:1.5px solid #d4af37;border-radius:20px;max-width:380px;width:100%;padding:22px;color:#fff;text-align:right;position:relative;box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+        <button id="aura-auth-close" style="position:absolute;top:14px;left:14px;background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;">✕</button>
+        <h3 style="margin:0 0 6px;color:#d4af37;font-size:18px;">حسابك في أورا كافيه</h3>
+        <p id="aura-auth-sub" style="margin:0 0 16px;font-size:13px;opacity:0.85;">سجل دخولك لحفظ طلباتك وحجوزاتك</p>
+
+        <div id="aura-auth-forms">
+          <button id="aura-google-btn" type="button" style="width:100%;padding:10px;border-radius:12px;border:none;background:#ffffff;color:#1f2937;font-weight:bold;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;">
+            <span>G</span> المتابعة باستخدام حساب Google
+          </button>
+
+          <div style="text-align:center;font-size:12px;opacity:0.6;margin-bottom:12px;">أو بالبريد الإلكتروني</div>
+
+          <input id="aura-email-inp" type="email" placeholder="البريد الإلكتروني" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(212,175,55,0.4);background:rgba(0,0,0,0.3);color:#fff;margin-bottom:10px;font-family:inherit;">
+          <input id="aura-pass-inp" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(212,175,55,0.4);background:rgba(0,0,0,0.3);color:#fff;margin-bottom:12px;font-family:inherit;">
+
+          <div id="aura-auth-err" style="color:#fca5a5;font-size:12px;margin-bottom:10px;display:none;"></div>
+
+          <div style="display:flex;gap:8px;">
+            <button id="aura-login-btn" type="button" style="flex:1;padding:10px;border-radius:10px;border:none;background:#d4af37;color:#042f2e;font-weight:bold;cursor:pointer;font-family:inherit;">دخول</button>
+            <button id="aura-signup-btn" type="button" style="flex:1;padding:10px;border-radius:10px;border:1px solid #d4af37;background:transparent;color:#d4af37;font-weight:bold;cursor:pointer;font-family:inherit;">حساب جديد</button>
+          </div>
+        </div>
+
+        <div id="aura-user-info" style="display:none;text-align:center;">
+          <div id="aura-user-email" style="font-weight:bold;color:#d4af37;margin-bottom:6px;word-break:break-all;"></div>
+          <div id="aura-user-role" style="font-size:12px;opacity:0.8;margin-bottom:16px;"></div>
+          <button id="aura-logout-btn" type="button" style="width:100%;padding:10px;border-radius:10px;border:none;background:#dc2626;color:#fff;font-weight:bold;cursor:pointer;font-family:inherit;">تسجيل الخروج</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const errBox = document.getElementById("aura-auth-err");
+    const showErr = (msg) => { errBox.textContent = msg; errBox.style.display = "block"; };
+
+    authBtn.onclick = () => { errBox.style.display = "none"; modal.style.display = "flex"; };
+    document.getElementById("aura-auth-close").onclick = () => { modal.style.display = "none"; };
+
+    document.getElementById("aura-google-btn").onclick = () => {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider).then(() => { modal.style.display = "none"; }).catch(e => showErr(e.message));
+    };
+
+    document.getElementById("aura-login-btn").onclick = () => {
+      const email = document.getElementById("aura-email-inp").value.trim();
+      const pass = document.getElementById("aura-pass-inp").value;
+      if (!email || !pass) return showErr("أدخل البريد الإلكتروني وكلمة المرور");
+      auth.signInWithEmailAndPassword(email, pass).then(() => { modal.style.display = "none"; }).catch(() => showErr("بيانات الدخول غير صحيحة"));
+    };
+
+    document.getElementById("aura-signup-btn").onclick = () => {
+      const email = document.getElementById("aura-email-inp").value.trim();
+      const pass = document.getElementById("aura-pass-inp").value;
+      if (!email || pass.length < 6) return showErr("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل");
+      auth.createUserWithEmailAndPassword(email, pass).then(() => { modal.style.display = "none"; }).catch(e => showErr(e.message));
+    };
+
+    document.getElementById("aura-logout-btn").onclick = () => {
+      auth.signOut().then(() => { modal.style.display = "none"; location.reload(); });
+    };
+
+    auth.onAuthStateChanged(user => {
+      currentUser = user;
+      const forms = document.getElementById("aura-auth-forms");
+      const info = document.getElementById("aura-user-info");
+      if (user) {
+        authBtn.textContent = isAdmin() ? "👑 حساب الإدارة" : "👤 " + user.email.split("@")[0];
+        forms.style.display = "none";
+        info.style.display = "block";
+        document.getElementById("aura-user-email").textContent = user.email;
+        document.getElementById("aura-user-role").textContent = isAdmin() ? "صلاحية: مدير رئيسي (التحكم الكامل مفعل)" : "صلاحية: عميل أورا كافيه";
+      } else {
+        authBtn.textContent = "👤 تسجيل الدخول";
+        forms.style.display = "block";
+        info.style.display = "none";
+      }
+    });
+  }
+
   let openAdminAction = null;
   setInterval(() => {
-    // أ. إخفاء زرار إدارة اللي تحت وحفظ وظيفته
+    createAuthUI();
+
     document.querySelectorAll("button, a").forEach(btn => {
       const txt = btn.textContent.trim();
       if (txt === "إدارة" || txt === "الإدارة") {
@@ -1419,57 +1546,83 @@
       }
     });
 
-    // ب. تحديث شارة "حفظ محلي" وجملة "وضع الحفظ المحلي" جوه لوحة التحكم
-    document.querySelectorAll("span, p, div").forEach(el => {
-      if (el.children.length === 0) {
-        if (el.textContent.trim() === "حفظ محلي") {
+    if (!isAdmin() && isAdminPanelOpen()) {
+      const closeBtn = document.querySelector("button[aria-label='Close'], .close-admin");
+      if (closeBtn) closeBtn.click();
+    }
+
+    if (isAdmin() && isAdminPanelOpen()) {
+      document.querySelectorAll("span").forEach(el => {
+        if (el.children.length === 0 && el.textContent.trim() === "حفظ محلي") {
           el.textContent = "متصل بالسحابة ☁️";
           el.style.background = "#10b981";
           el.style.color = "#fff";
         }
-        if (el.textContent.includes("وضع الحفظ المحلي")) {
-          el.innerHTML = 'الحالة الحالية: <strong style="color:#059669;">متصل بالسحابة (Firebase) — التعديلات تُحفظ وتسمّع عند كل الزباين تلقائياً ✅</strong>';
-        }
-      }
-    });
-
-    // ج. وضع شريط الألوان جوه لوحة التحكم نفسها (تحت شريط التبويبات مباشرة)
-    const tabsBar = Array.from(document.querySelectorAll("div")).find(el => 
-      el.offsetParent !== null && 
-      el.textContent.includes("المنيو والأسعار") && 
-      el.textContent.includes("الإعدادات والربط") &&
-      el.clientHeight < 100
-    );
-
-    if (tabsBar && !document.getElementById("aura-theme-box")) {
-      const themeBox = document.createElement("div");
-      themeBox.id = "aura-theme-box";
-      themeBox.style.cssText = "margin:15px auto;max-width:95%;padding:14px 18px;border:1px solid #d4af37;border-radius:16px;background:#ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.06);text-align:right;";
-      themeBox.innerHTML = `<div style="font-weight:bold;margin-bottom:10px;font-size:14px;color:#064e3b;">🎨 تغيير لون واجهة الموقع للزوار:</div>`;
-
-      themes.forEach((t, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = t.name;
-        btn.style.cssText = `margin:4px;padding:7px 14px;border-radius:10px;border:1px solid ${t.accent};background:${t.bg};color:${t.text};cursor:pointer;font-size:13px;font-weight:bold;`;
-        btn.onclick = (e) => {
-          e.preventDefault();
-          originalSetItem.call(localStorage, "aura_theme_idx", idx.toString());
-          applyTheme(idx);
-          fetch(THEME_URL, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ idx: idx, updatedAt: Date.now() })
-          }).then(res => { if (res.ok) showToast("تم حفظ لون الواجهة للجميع ✅"); });
-        };
-        themeBox.appendChild(btn);
       });
 
-      tabsBar.parentNode.insertBefore(themeBox, tabsBar.nextSibling);
-    }
-  }, 300);
+      const tabsBar = Array.from(document.querySelectorAll("div")).find(el =>
+        el.offsetParent !== null &&
+        el.textContent.includes("المنيو والأسعار") &&
+        el.textContent.includes("الإعدادات والربط") &&
+        el.clientHeight < 100
+      );
 
-  // 4. الطريقة الوحيدة للدخول: 5 ضغطات متتالية على اللوجو
+      if (tabsBar && !document.getElementById("aura-admin-tools")) {
+        const box = document.createElement("div");
+        box.id = "aura-admin-tools";
+        box.style.cssText = "margin:15px auto;max-width:95%;padding:14px 18px;border:1px solid #d4af37;border-radius:16px;background:#ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.06);text-align:right;color:#111;";
+
+        let html = `<div style="font-weight:bold;margin-bottom:8px;font-size:14px;color:#064e3b;">🎨 تغيير لون واجهة الموقع للزوار:</div><div id="aura-theme-btns" style="margin-bottom:14px;"></div>`;
+        html += `
+          <div style="border-top:1px solid #e5e7eb;padding-top:12px;">
+            <div style="font-weight:bold;margin-bottom:6px;font-size:13px;color:#064e3b;">👑 إضافة إيميل مشرف رئيسي آخر:</div>
+            <div style="display:flex;gap:8px;">
+              <input id="aura-new-admin-inp" type="email" placeholder="example@gmail.com" style="flex:1;padding:7px 10px;border:1px solid #ccc;border-radius:8px;font-size:13px;">
+              <button id="aura-add-admin-btn" type="button" style="padding:7px 14px;background:#064e3b;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px;">إضافة</button>
+            </div>
+          </div>
+        `;
+        box.innerHTML = html;
+        tabsBar.parentNode.insertBefore(box, tabsBar.nextSibling);
+
+        const btnsWrap = document.getElementById("aura-theme-btns");
+        themes.forEach((t, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = t.name;
+          btn.style.cssText = `margin:3px;padding:6px 12px;border-radius:10px;border:1px solid ${t.accent};background:${t.bg};color:${t.text};cursor:pointer;font-size:12px;font-weight:bold;`;
+          btn.onclick = (e) => {
+            e.preventDefault();
+            originalSetItem.call(localStorage, "aura_theme_idx", idx.toString());
+            applyTheme(idx);
+            fetch(THEME_URL, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ idx: idx, updatedAt: Date.now() })
+            }).then(res => { if (res.ok) showAdminToast("تم حفظ لون الواجهة للجميع ✅"); });
+          };
+          btnsWrap.appendChild(btn);
+        });
+
+        document.getElementById("aura-add-admin-btn").onclick = () => {
+          const newMail = document.getElementById("aura-new-admin-inp").value.trim().toLowerCase();
+          if (!newMail || !newMail.includes("@")) return;
+          if (!extraAdmins.includes(newMail)) extraAdmins.push(newMail);
+          fetch(ADMINS_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(extraAdmins)
+          }).then(res => {
+            if (res.ok) {
+              document.getElementById("aura-new-admin-inp").value = "";
+              showAdminToast("تمت إضافة المشرف بنجاح ✅");
+            }
+          });
+        };
+      }
+    }
+  }, 350);
+
   let tapCount = 0;
   let tapTimer = null;
   document.addEventListener("click", (e) => {
@@ -1479,6 +1632,7 @@
       clearTimeout(tapTimer);
       if (tapCount >= 5) {
         tapCount = 0;
+        if (!isAdmin()) return;
         if (openAdminAction) openAdminAction();
         else if (typeof openAdminModal === "function") openAdminModal();
       } else {
