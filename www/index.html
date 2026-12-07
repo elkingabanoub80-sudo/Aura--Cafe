@@ -1320,27 +1320,96 @@
     updateAdminBookingCount();
     // initFirebase()
   </script>
-<!-- مكتبات Firebase Auth -->
+<!-- Firebase Auth & SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
 <script>
 (function() {
+  // 1. تهيئة مشروع Firebase
   const firebaseConfig = {
-    apiKey: "AIzaSyATMgOMMjU6cnFqiYzT606UpNEdwz56U0w",
+    apiKey: "AIzaSyD_AURA_CAFE_KEY_PLACEHOLDER",
     authDomain: "aura2026-78ff0.firebaseapp.com",
     databaseURL: "https://aura2026-78ff0-default-rtdb.firebaseio.com",
-    projectId: "aura2026-78ff0"
+    projectId: "aura2026-78ff0",
+    storageBucket: "aura2026-78ff0.appspot.com",
+    appId: "1:000000000000:web:aura2026"
   };
 
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
   const auth = firebase.auth();
-const CLOUD_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_data.json";
+
+  // 2. إعدادات الأدمن والصلاحيات
+  const PRIMARY_ADMIN = "elkingabanoub80@gmail.com";
+  let extraAdmins = [];
+
+  function isAdmin() {
+    const user = auth.currentUser;
+    if (!user || !user.email) return false;
+    const mail = user.email.toLowerCase();
+    return mail === PRIMARY_ADMIN || extraAdmins.includes(mail);
+  }
+
+  function showAdminToast(msg) {
+    let t = document.getElementById("aura-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "aura-toast";
+      t.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#064e3b;color:#fff;padding:10px 20px;border-radius:12px;font-weight:bold;z-index:999999;box-shadow:0 4px 12px rgba(0,0,0,0.2);font-size:14px;";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.display = "none"; }, 3000);
+  }
+
+  // 3. واجهة تسجيل الدخول بجوجل (تظهر فقط للأدمن أو عند الحاجة)
+  function createAuthUI() {
+    if (document.getElementById("aura-auth-box")) return;
+    const box = document.createElement("div");
+    box.id = "aura-auth-box";
+    box.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:99998;display:flex;align-items:center;gap:6px;";
+    box.innerHTML = `<button id="aura-auth-btn" style="background:rgba(6,78,59,0.85);color:#d4af37;border:1px solid #d4af37;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:bold;cursor:pointer;backdrop-filter:blur(4px);">دخول الإدارة</button>`;
+    document.body.appendChild(box);
+
+    const btn = document.getElementById("aura-auth-btn");
+    btn.onclick = () => {
+      if (auth.currentUser) {
+        if (confirm("هل تريد تسجيل الخروج من حساب الإدارة؟")) {
+          auth.signOut().then(() => location.reload());
+        }
+      } else {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).then(() => {
+          showAdminToast("تم تسجيل الدخول بنجاح ✅");
+        }).catch(err => {
+          alert("خطأ في تسجيل الدخول: " + err.message);
+        });
+      }
+    };
+
+    auth.onAuthStateChanged(user => {
+      if (user && isAdmin()) {
+        btn.textContent = "👑 " + user.email.split("@")[0];
+        btn.style.background = "#064e3b";
+      } else if (user) {
+        btn.textContent = "خروج (" + user.email.split("@")[0] + ")";
+      } else {
+        btn.textContent = "دخول الإدارة";
+      }
+    });
+  }
+
+  // 4. روابط قاعدة البيانات السحابية وبصمة التوفير
+  const CLOUD_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_data.json";
   const THEME_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_theme.json";
   const ADMINS_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_admins.json";
   const VER_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_version.json";
 
-  // 1. اعتراض الحفظ المحلي ومزامنته مع السحابة + تحديث بصمة النسخة
+  // 5. اعتراض الحفظ المحلي ومزامنته مع السحابة + تحديث البصمة
   const originalSetItem = localStorage.setItem;
   localStorage.setItem = function(key, value) {
     originalSetItem.apply(this, arguments);
@@ -1366,13 +1435,13 @@ const CLOUD_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_data.
     }
   };
 
-  // 2. جلب البيانات بذكاء (فحص البصمة الصغيرة 1KB قبل تحميل المنيو 4MB)
+  // 6. جلب البيانات الذكي (توفير 90% من الباقة بفحص البصمة أولاً)
   fetch(VER_URL)
     .then(r => r.json())
     .then(remoteVer => {
       const localVer = localStorage.getItem("aura_local_ver");
       if (remoteVer && localVer === String(remoteVer) && localStorage.getItem("aura_menu_items")) {
-        return null; // البيانات محدثة عند الزبون - صفر استهلاك من الباقة!
+        return null; // لا يوجد تحديث جديد - صفر استهلاك!
       }
       if (remoteVer) originalSetItem.call(localStorage, "aura_local_ver", String(remoteVer));
       return fetch(CLOUD_URL).then(r => r.json());
@@ -1408,7 +1477,7 @@ const CLOUD_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_data.
     if (Array.isArray(list)) extraAdmins = list.map(e => String(e).toLowerCase());
   }).catch(() => {});
 
-  // 3. المراقب وقفل لوحة التحكم لغير الأدمن
+  // 7. المراقب وقفل لوحة التحكم لغير الأدمن
   let openAdminAction = null;
 
   function enforceAdminLock() {
@@ -1425,7 +1494,7 @@ const CLOUD_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_data.
   }
 
   setInterval(() => {
-    if (typeof createAuthUI === "function") createAuthUI();
+    createAuthUI();
     enforceAdminLock();
 
     document.querySelectorAll("button, a").forEach(btn => {
@@ -1514,7 +1583,7 @@ const CLOUD_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_data.
     }
   }, 200);
 
-  // 4. اعتراض الـ 5 ضغطات على اللوجو لغير الأدمن
+  // 8. اعتراض الـ 5 ضغطات على اللوجو لغير الأدمن
   let tapCount = 0;
   let tapTimer = null;
   document.addEventListener("click", (e) => {
