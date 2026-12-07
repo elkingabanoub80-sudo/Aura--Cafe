@@ -24,8 +24,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install dependencies & Google Auth
+        run: |
+          npm install
+          npm install @codetrix-studio/capacitor-google-auth
 
       - name: Add Android platform if missing & sync
         run: |
@@ -56,6 +58,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Print Debug SHA-1
+        run: |
+          keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep "SHA1:"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
