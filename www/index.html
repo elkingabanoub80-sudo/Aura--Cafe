@@ -1328,7 +1328,7 @@
 (function() {
   // 1. تهيئة مشروع Firebase
   const firebaseConfig = {
-    apiKey: "AIzaSyD_AURA_CAFE_KEY_PLACEHOLDER",
+    apiKey: "AIzaSyATMgOMMjU6cnFqiYzT606UpNEdwz56U0w",
     authDomain: "aura2026-78ff0.firebaseapp.com",
     databaseURL: "https://aura2026-78ff0-default-rtdb.firebaseio.com",
     projectId: "aura2026-78ff0",
@@ -1341,7 +1341,7 @@
   }
   const auth = firebase.auth();
 
-  // 2. إعدادات الأدمن والصلاحيات
+  // 2. حساب الإدارة الأساسي والصلاحيات
   const PRIMARY_ADMIN = "elkingabanoub80@gmail.com";
   let extraAdmins = [];
 
@@ -1366,39 +1366,104 @@
     t._timer = setTimeout(() => { t.style.display = "none"; }, 3000);
   }
 
-  // 3. واجهة تسجيل الدخول بجوجل (تظهر فقط للأدمن أو عند الحاجة)
+  // 3. زرار ونافذة تسجيل الدخول (إيميل وباسورد + جوجل)
   function createAuthUI() {
     if (document.getElementById("aura-auth-box")) return;
+
     const box = document.createElement("div");
     box.id = "aura-auth-box";
     box.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:99998;display:flex;align-items:center;gap:6px;";
-    box.innerHTML = `<button id="aura-auth-btn" style="background:rgba(6,78,59,0.85);color:#d4af37;border:1px solid #d4af37;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:bold;cursor:pointer;backdrop-filter:blur(4px);">دخول الإدارة</button>`;
+    box.innerHTML = `<button id="aura-auth-btn" style="background:#064e3b;color:#fff;border:1px solid #d4af37;padding:8px 16px;border-radius:22px;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.18);">تسجيل الدخول</button>`;
     document.body.appendChild(box);
 
+    // نافذة تسجيل الدخول المنبثقة
+    const modal = document.createElement("div");
+    modal.id = "aura-login-modal";
+    modal.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999999;align-items:center;justify-content:center;padding:16px;direction:rtl;";
+    modal.innerHTML = `
+      <div style="background:#fff;width:100%;max-width:360px;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,0.25);position:relative;text-align:right;font-family:inherit;">
+        <button id="aura-close-login" style="position:absolute;top:14px;left:14px;background:#f3f4f6;border:none;width:30px;height:30px;border-radius:50%;font-weight:bold;cursor:pointer;">✕</button>
+        <h3 style="margin:0 0 6px;color:#064e3b;font-size:18px;">تسجيل الدخول</h3>
+        <p style="margin:0 0 16px;color:#6b7280;font-size:12px;">سجّل دخولك بحساب جوجل أو البريد الإلكتروني</p>
+
+        <button id="aura-google-btn" type="button" style="width:100%;padding:10px;border-radius:12px;border:1px solid #d1d5db;background:#fff;color:#111;font-weight:bold;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;">
+          <span>🔵</span> المتابعة باستخدام Google (Gmail)
+        </button>
+
+        <div style="text-align:center;color:#9ca3af;font-size:11px;margin-bottom:12px;">— أو بالبريد الإلكتروني وكلمة المرور —</div>
+
+        <input id="aura-login-email" type="email" placeholder="البريد الإلكتروني" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;margin-bottom:10px;font-size:13px;">
+        <input id="aura-login-pass" type="password" placeholder="كلمة المرور" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;margin-bottom:12px;font-size:13px;">
+
+        <div id="aura-login-err" style="color:#dc2626;font-size:12px;margin-bottom:10px;display:none;"></div>
+
+        <div style="display:flex;gap:8px;">
+          <button id="aura-email-signin" type="button" style="flex:1;padding:10px;background:#064e3b;color:#fff;border:none;border-radius:10px;font-weight:bold;font-size:13px;cursor:pointer;">دخول</button>
+          <button id="aura-email-signup" type="button" style="flex:1;padding:10px;background:#f3f4f6;color:#064e3b;border:1px solid #064e3b;border-radius:10px;font-weight:bold;font-size:13px;cursor:pointer;">حساب جديد</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
     const btn = document.getElementById("aura-auth-btn");
+    const errBox = document.getElementById("aura-login-err");
+
+    function showErr(msg) {
+      errBox.textContent = msg;
+      errBox.style.display = "block";
+    }
+
     btn.onclick = () => {
       if (auth.currentUser) {
-        if (confirm("هل تريد تسجيل الخروج من حساب الإدارة؟")) {
+        if (confirm("هل تريد تسجيل الخروج؟")) {
           auth.signOut().then(() => location.reload());
         }
       } else {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        auth.signInWithPopup(provider).then(() => {
-          showAdminToast("تم تسجيل الدخول بنجاح ✅");
-        }).catch(err => {
-          alert("خطأ في تسجيل الدخول: " + err.message);
-        });
+        errBox.style.display = "none";
+        modal.style.display = "flex";
       }
     };
 
+    document.getElementById("aura-close-login").onclick = () => { modal.style.display = "none"; };
+    modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+
+    // الدخول بجوجل (Gmail)
+    document.getElementById("aura-google-btn").onclick = () => {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider).then(() => {
+        modal.style.display = "none";
+        showAdminToast("تم تسجيل الدخول بنجاح ✅");
+      }).catch(err => showErr("تعذر الدخول بجوجل: " + err.message));
+    };
+
+    // الدخول بالإيميل والباسورد
+    document.getElementById("aura-email-signin").onclick = () => {
+      const email = document.getElementById("aura-login-email").value.trim();
+      const pass = document.getElementById("aura-login-pass").value;
+      if (!email || !pass) return showErr("أدخل البريد الإلكتروني وكلمة المرور.");
+      auth.signInWithEmailAndPassword(email, pass).then(() => {
+        modal.style.display = "none";
+        showAdminToast("مرحباً بك! تم تسجيل الدخول ✅");
+      }).catch(err => showErr("بيانات الدخول غير صحيحة: " + err.message));
+    };
+
+    // إنشاء حساب جديد بالإيميل والباسورد
+    document.getElementById("aura-email-signup").onclick = () => {
+      const email = document.getElementById("aura-login-email").value.trim();
+      const pass = document.getElementById("aura-login-pass").value;
+      if (!email || pass.length < 6) return showErr("أدخل بريداً صحيحاً وكلمة مرور 6 أحرف على الأقل.");
+      auth.createUserWithEmailAndPassword(email, pass).then(() => {
+        modal.style.display = "none";
+        showAdminToast("تم إنشاء الحساب وتسجيل الدخول ✅");
+      }).catch(err => showErr("تعذر إنشاء الحساب: " + err.message));
+    };
+
     auth.onAuthStateChanged(user => {
-      if (user && isAdmin()) {
-        btn.textContent = "👑 " + user.email.split("@")[0];
-        btn.style.background = "#064e3b";
-      } else if (user) {
-        btn.textContent = "خروج (" + user.email.split("@")[0] + ")";
+      if (user) {
+        const name = user.email ? user.email.split("@")[0] : "حسابي";
+        btn.textContent = "👤 " + name;
       } else {
-        btn.textContent = "دخول الإدارة";
+        btn.textContent = "تسجيل الدخول";
       }
     });
   }
@@ -1435,13 +1500,13 @@
     }
   };
 
-  // 6. جلب البيانات الذكي (توفير 90% من الباقة بفحص البصمة أولاً)
+  // 6. جلب البيانات الذكي (فحص البصمة الصغيرة لتوفير 90% من الباقة)
   fetch(VER_URL)
     .then(r => r.json())
     .then(remoteVer => {
       const localVer = localStorage.getItem("aura_local_ver");
       if (remoteVer && localVer === String(remoteVer) && localStorage.getItem("aura_menu_items")) {
-        return null; // لا يوجد تحديث جديد - صفر استهلاك!
+        return null;
       }
       if (remoteVer) originalSetItem.call(localStorage, "aura_local_ver", String(remoteVer));
       return fetch(CLOUD_URL).then(r => r.json());
@@ -1465,7 +1530,6 @@
     })
     .catch(() => {});
 
-  // جلب لون الواجهة وقائمة المشرفين
   fetch(THEME_URL).then(r => r.json()).then(t => {
     if (t && typeof t.idx === "number") {
       originalSetItem.call(localStorage, "aura_theme_idx", String(t.idx));
@@ -1477,7 +1541,7 @@
     if (Array.isArray(list)) extraAdmins = list.map(e => String(e).toLowerCase());
   }).catch(() => {});
 
-  // 7. المراقب وقفل لوحة التحكم لغير الأدمن
+  // 7. المراقب وقفل لوحة التحكم لغير حساب الإدارة
   let openAdminAction = null;
 
   function enforceAdminLock() {
@@ -1583,7 +1647,7 @@
     }
   }, 200);
 
-  // 8. اعتراض الـ 5 ضغطات على اللوجو لغير الأدمن
+  // 8. اعتراض الـ 5 ضغطات على اللوجو لغير حساب الإدارة
   let tapCount = 0;
   let tapTimer = null;
   document.addEventListener("click", (e) => {
