@@ -1,6 +1,6 @@
 {
   "appId": "auracafe.app",
-  "appName": "AURA CAFE",
+  "appName": "Aura Cafe",
   "webDir": "www",
   "plugins": {
     "GoogleAuth": {
