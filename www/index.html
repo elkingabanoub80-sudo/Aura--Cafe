@@ -1435,16 +1435,16 @@
         try {
           const GoogleAuth = cap.Plugins && cap.Plugins.GoogleAuth;
           if (!GoogleAuth) {
-            showErr("إضافة GoogleAuth غير محملة في التطبيق (تأكد من npx cap sync).");
+            showErr("إضافة GoogleAuth غير محملة في التطبيق.");
             return;
           }
-          await GoogleAuth.initialize({
-            clientId: "80688321452-bggeshsgsuuchtg6soq7g160f9os48d4.apps.googleusercontent.com",
-            scopes: ["profile", "email"],
-            grantOfflineAccess: true
-          });
+          await GoogleAuth.initialize();
           const googleUser = await GoogleAuth.signIn();
           const idToken = googleUser.authentication ? googleUser.authentication.idToken : googleUser.idToken;
+          if (!idToken) {
+            showErr("لم يتم استلام idToken من جوجل.");
+            return;
+          }
           const credential = firebase.auth.GoogleAuthProvider.credential(idToken);
           await auth.signInWithCredential(credential);
           modal.style.display = "none";
