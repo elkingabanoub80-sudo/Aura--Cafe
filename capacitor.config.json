@@ -1,11 +1,12 @@
 {
-  "appId": "com.auracafe.app",
-  "appName": "AURA CAFÉ",
+  "appId": "auracafe.app",
+  "appName": "AURA CAFE",
   "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  },
-  "android": {
-    "allowMixedContent": true
+  "plugins": {
+    "GoogleAuth": {
+      "scopes": ["profile", "email"],
+      "serverClientId": "80688321452-bggeshsgsuuchtg6soq7g160f9os48d4.apps.googleusercontent.com",
+      "forceCodeForRefreshToken": true
+    }
   }
 }
