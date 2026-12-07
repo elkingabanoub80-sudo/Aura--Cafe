@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "80688321452",
+    "firebase_url": "https://aura2026-78ff0-default-rtdb.firebaseio.com",
+    "project_id": "aura2026-78ff0",
+    "storage_bucket": "aura2026-78ff0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:80688321452:android:6917a937ade2c8270ca009",
+        "android_client_info": {
+          "package_name": "auracafe.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "80688321452-am3645a345jm1rui66fnkrcqoaimlf4u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "auracafe.app",
+            "certificate_hash": "c68a29ea3fc4bfc1e5063204242fdf06ebcd76eb"
+          }
+        },
+        {
+          "client_id": "80688321452-bggeshsgsuuchtg6soq7g160f9os48d4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTBC34CEkbj1aLKyQjQtkRgEmgPoKhKjg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "80688321452-bggeshsgsuuchtg6soq7g160f9os48d4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
