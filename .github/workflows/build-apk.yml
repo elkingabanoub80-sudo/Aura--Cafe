@@ -29,7 +29,7 @@ jobs:
           npm install
           npm install @codetrix-studio/capacitor-google-auth
 
-      - name: Add Android platform if missing & sync
+     - name: Add Android platform if missing & sync
     run: |
       if [ ! -d "android" ]; then
         npx cap add android
