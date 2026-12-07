@@ -1533,23 +1533,37 @@
       }
     });
   }
+let openAdminAction = null;
 
-  let openAdminAction = null;
+  // إخفاء إجباري لأي نافذة إدارة إذا لم يكن المستخدم أدمن
+  function enforceAdminLock() {
+    const adminAllowed = isAdmin();
+    document.querySelectorAll("div, section").forEach(el => {
+      if (el.textContent.includes("لوحة تحكم أورا كافيه") && el.clientHeight > 200) {
+        if (!adminAllowed) {
+          el.style.setProperty("display", "none", "important");
+          // الضغط على زرار X لإغلاق الخلفية المعتمة أيضاً
+          const closeBtn = el.querySelector("button");
+          if (closeBtn) closeBtn.click();
+        }
+      }
+    });
+  }
+
   setInterval(() => {
     createAuthUI();
+    enforceAdminLock();
 
     document.querySelectorAll("button, a").forEach(btn => {
       const txt = btn.textContent.trim();
       if (txt === "إدارة" || txt === "الإدارة") {
-        openAdminAction = () => btn.click();
+        if (!openAdminAction) {
+          const origClick = btn.onclick;
+          openAdminAction = () => { if (isAdmin()) btn.click(); };
+        }
         btn.style.setProperty("display", "none", "important");
       }
     });
-
-    if (!isAdmin() && isAdminPanelOpen()) {
-      const closeBtn = document.querySelector("button[aria-label='Close'], .close-admin");
-      if (closeBtn) closeBtn.click();
-    }
 
     if (isAdmin() && isAdminPanelOpen()) {
       document.querySelectorAll("span").forEach(el => {
@@ -1595,11 +1609,13 @@
             e.preventDefault();
             originalSetItem.call(localStorage, "aura_theme_idx", idx.toString());
             applyTheme(idx);
-            fetch(THEME_URL, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ idx: idx, updatedAt: Date.now() })
-            }).then(res => { if (res.ok) showAdminToast("تم حفظ لون الواجهة للجميع ✅"); });
+            auth.currentUser.getIdToken().then(token => {
+              fetch(THEME_URL + "?auth=" + token, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ idx: idx, updatedAt: Date.now() })
+              }).then(res => { if (res.ok) showAdminToast("تم حفظ لون الواجهة للجميع ✅"); });
+            });
           };
           btnsWrap.appendChild(btn);
         });
@@ -1608,38 +1624,45 @@
           const newMail = document.getElementById("aura-new-admin-inp").value.trim().toLowerCase();
           if (!newMail || !newMail.includes("@")) return;
           if (!extraAdmins.includes(newMail)) extraAdmins.push(newMail);
-          fetch(ADMINS_URL, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(extraAdmins)
-          }).then(res => {
-            if (res.ok) {
-              document.getElementById("aura-new-admin-inp").value = "";
-              showAdminToast("تمت إضافة المشرف بنجاح ✅");
-            }
+          auth.currentUser.getIdToken().then(token => {
+            fetch(ADMINS_URL + "?auth=" + token, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(extraAdmins)
+            }).then(res => {
+              if (res.ok) {
+                document.getElementById("aura-new-admin-inp").value = "";
+                showAdminToast("تمت إضافة المشرف بنجاح ✅");
+              }
+            });
           });
         };
       }
     }
-  }, 350);
+  }, 200);
 
+  // اعتراض ومنع الـ 5 ضغطات على اللوجو لغير الأدمن نهائياً
   let tapCount = 0;
   let tapTimer = null;
   document.addEventListener("click", (e) => {
     const logo = e.target.closest("header img, nav img, .logo, [alt*='AURA'], [alt*='اورا'], header svg, .brand, header h1");
     if (logo) {
+      if (!isAdmin()) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        return;
+      }
       tapCount++;
       clearTimeout(tapTimer);
       if (tapCount >= 5) {
         tapCount = 0;
-        if (!isAdmin()) return;
         if (openAdminAction) openAdminAction();
         else if (typeof openAdminModal === "function") openAdminModal();
       } else {
         tapTimer = setTimeout(() => { tapCount = 0; }, 2000);
       }
     }
-  });
+  }, true); // true = اعتراض الضغطة قبل ما توصل للكود الأصلي للموقع
 })();
 </script>
 </body>
