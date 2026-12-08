@@ -1483,15 +1483,77 @@
       }).catch(err => showErr("تعذر إنشاء الحساب: " + err.message));
     };
 
-    auth.onAuthStateChanged(user => {
-      if (user) {
-        const name = user.email ? user.email.split("@")[0] : "حسابي";
-        btn.textContent = "👤 " + name;
-      } else {
+    const ADMIN_EMAIL = "elkingabanoub80@gmail.com";
+
+function isNativeApp() {
+  if (window.location.search.includes("app=1")) {
+    sessionStorage.setItem("is_aura_apk", "1");
+  }
+  return Boolean(
+    sessionStorage.getItem("is_aura_apk") === "1" ||
+    (window.Capacitor &&
+      typeof window.Capacitor.isNativePlatform === "function" &&
+      window.Capacitor.isNativePlatform())
+  );
+}
+
+function isAdminEmail(user) {
+  return Boolean(
+    user &&
+    user.email &&
+    user.email.trim().toLowerCase() === ADMIN_EMAIL
+  );
+}
+
+auth.onAuthStateChanged(async (user) => {
+  const adminPanel = document.getElementById("aura-admin-panel");
+  const adminTrigger = document.getElementById("aura-logo-trigger") || document.getElementById("aura-logo");
+  const loginModal = document.getElementById("aura-login-modal");
+
+  if (isNativeApp()) {
+    if (user) {
+      await auth.signOut();
+    }
+    if (adminPanel) adminPanel.style.display = "none";
+    if (loginModal) loginModal.style.display = "none";
+    if (adminTrigger) adminTrigger.style.pointerEvents = "none";
+    if (typeof btn !== "undefined" && btn) {
+      btn.style.display = "none";
+    }
+    return;
+  }
+
+  if (user) {
+    const name = user.email ? user.email.split("@")[0] : "حسابي";
+    if (typeof btn !== "undefined" && btn) {
+      btn.style.display = "";
+      btn.textContent = "👤 " + name;
+    }
+
+    const allowed = isAdminEmail(user);
+    if (adminPanel) {
+      adminPanel.style.display = allowed ? "block" : "none";
+    }
+
+    if (!allowed) {
+      await auth.signOut();
+      if (typeof btn !== "undefined" && btn) {
         btn.textContent = "تسجيل الدخول";
       }
-    });
+      if (typeof showErr === "function") {
+        showErr("هذا الحساب غير مصرح له بفتح لوحة التحكم.");
+      } else {
+        alert("هذا الحساب غير مصرح له بفتح لوحة التحكم.");
+      }
+    }
+  } else {
+    if (adminPanel) adminPanel.style.display = "none";
+    if (typeof btn !== "undefined" && btn) {
+      btn.style.display = "";
+      btn.textContent = "تسجيل الدخول";
+    }
   }
+});
 
   // 4. روابط قاعدة البيانات السحابية وبصمة التوفير
   const CLOUD_URL = "https://aura2026-78ff0-default-rtdb.firebaseio.com/aura_data.json";
