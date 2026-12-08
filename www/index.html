@@ -358,7 +358,24 @@
 
       <div id="cart-items" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
 
-      <div class="pt-4 border-t border-espresso/10 space-y-3">
+      <div class="pt-3 border-t border-espresso/10 space-y-3">
+        <div class="space-y-1.5">
+          <label for="cart-payment-method" class="block text-xs font-bold text-espresso">طريقة الدفع</label>
+          <select id="cart-payment-method" class="w-full rounded-2xl bg-white border border-espresso/15 px-3.5 py-2.5 text-xs font-bold text-espresso focus:outline-none focus:ring-2 focus:ring-emeraldDeep">
+            <option value="cash">كاش عند الاستلام</option>
+            <option value="instapay">إنستاباي (InstaPay)</option>
+            <option value="vodafone">فودافون كاش (Vodafone Cash)</option>
+          </select>
+          <div id="payment-details-box" class="hidden rounded-2xl bg-emeraldDeep/5 border border-emeraldDeep/15 px-3.5 py-2.5 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="payment-details-label" class="font-bold text-emeraldDeep"></span>
+              <button id="copy-payment-btn" type="button" class="rounded-full bg-emeraldDeep text-white px-3 py-1 text-[11px] font-bold">نسخ</button>
+            </div>
+            <p id="payment-details-value" class="font-extrabold text-espresso text-sm tracking-wide" dir="ltr"></p>
+            <p class="text-[11px] text-mutedText">ابعت صورة التحويل مع رسالة الواتساب لتأكيد الطلب.</p>
+          </div>
+          <div id="last-order-code-box" class="hidden rounded-2xl bg-caramel/15 border border-caramel/40 px-3.5 py-2 text-xs font-extrabold text-espresso text-center"></div>
+        </div>
         <div class="flex items-center justify-between text-base font-extrabold">
           <span>الإجمالي التقديري</span>
           <span id="cart-total" class="text-emeraldDeep">0 ج.م</span>
@@ -408,7 +425,9 @@
         heroFeatured: "آيس سبانيش · 85 ج.م",
         promoVisible: true,
         promoTitle: "مش بس قهوة... جرّب وجبات اورا",
-        promoDesc: "وجبة ستربس مع بطاطس وصوص كاتشب بـ 100 جنيه"
+        promoDesc: "وجبة ستربس مع بطاطس وصوص كاتشب بـ 100 جنيه",
+        instapayAccount: "auracafe@instapay",
+        vodafoneCashNumber: "01012345678"
       },
       categories: [
         {
@@ -613,8 +632,49 @@
     function openWhatsApp(text) {
       const encoded = encodeURIComponent(text);
       const num = (state.siteData.settings.whatsappNumber || "").trim();
-      const base = num ? `https://wa.me/${num}` : "https://wa.me/";
-      window.open(`${base}?text=${encoded}`, "_blank", "noopener,noreferrer");
+      const url = `${num ? `https://wa.me/${num}` : "https://wa.me/"}?text=${encoded}`;
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win || win.closed || typeof win.closed === "undefined") {
+        window.location.href = url;
+      }
+    }
+
+    function generateShortCode() {
+      const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const letter = letters.charAt(Math.floor(Math.random() * letters.length));
+      const num = Math.floor(10 + Math.random() * 90);
+      return `${letter}${num}`;
+    }
+
+    function updatePaymentDetailsBox() {
+      const sel = document.getElementById("cart-payment-method");
+      const box = document.getElementById("payment-details-box");
+      if (!sel || !box) return;
+      const val = sel.value;
+      const s = state.siteData.settings || {};
+      if (val === "instapay") {
+        box.classList.remove("hidden");
+        document.getElementById("payment-details-label").textContent = "حساب / رقم InstaPay:";
+        document.getElementById("payment-details-value").textContent = s.instapayAccount || "auracafe@instapay";
+      } else if (val === "vodafone") {
+        box.classList.remove("hidden");
+        document.getElementById("payment-details-label").textContent = "رقم فودافون كاش:";
+        document.getElementById("payment-details-value").textContent = s.vodafoneCashNumber || "01012345678";
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function checkCooldown(key, seconds) {
+      try {
+        const last = Number(localStorage.getItem(key) || 0);
+        const diff = (Date.now() - last) / 1000;
+        if (diff < seconds) {
+          return Math.ceil(seconds - diff);
+        }
+        localStorage.setItem(key, String(Date.now()));
+      } catch (_) {}
+      return 0;
     }
 
     function applySettingsToDOM() {
@@ -638,6 +698,7 @@
       document.getElementById("location-address-text").textContent = s.addressText || "";
       document.getElementById("maps-dir-link").href = s.mapsUrl || "#";
       document.getElementById("footer-fb-link").href = s.facebookUrl || "#";
+      updatePaymentDetailsBox();
     }
 
     function initFromUrl() {
@@ -883,6 +944,16 @@
       showToast("تم تفريغ السلة");
     });
 
+    document.getElementById("cart-payment-method").addEventListener("change", updatePaymentDetailsBox);
+    document.getElementById("copy-payment-btn").addEventListener("click", () => {
+      const txt = document.getElementById("payment-details-value").textContent.trim();
+      if (navigator.clipboard && txt) {
+        navigator.clipboard.writeText(txt).then(() => showToast("تم نسخ الرقم بنجاح ✓")).catch(() => showToast(txt));
+      } else {
+        showToast(txt);
+      }
+    });
+
     document.getElementById("send-cart-wa-btn").addEventListener("click", () => {
       const entries = Object.values(state.cart);
       if (entries.length === 0) {
@@ -891,9 +962,20 @@
       }
       const total = entries.reduce((s, e) => s + e.price * e.qty, 0);
       const lines = entries.map(e => `• ${e.name} (${e.variant}) × ${e.qty} = ${e.price * e.qty} ج.م`);
+      const payEl = document.getElementById("cart-payment-method");
+      const payVal = payEl ? payEl.value : "cash";
+      const payLabel = payVal === "instapay" ? "إنستاباي (InstaPay)" : payVal === "vodafone" ? "فودافون كاش" : "كاش عند الاستلام";
+      const orderCode = generateShortCode();
 
-      // حفظ الطلب في Firestore ليظهر في لوحة التحكم
-      if (state.firebaseEnabled && state.db) {
+      const codeBox = document.getElementById("last-order-code-box");
+      if (codeBox) {
+        codeBox.textContent = `كود استلام طلبك: ${orderCode}`;
+        codeBox.classList.remove("hidden");
+      }
+
+      // حفظ الطلب في Firestore مع حماية ضد التكرار والسبام (30 ثانية بين كل طلب)
+      const orderWait = checkCooldown("aura_last_order_ts", 30);
+      if (state.firebaseEnabled && state.db && orderWait === 0) {
         const orderRecord = {
           items: entries.map(e => ({
             name: String(e.name || ""),
@@ -902,13 +984,15 @@
             qty: Number(e.qty) || 1
           })),
           total: Number(total) || 0,
+          paymentMethod: payVal,
+          orderCode,
           status: "new",
           createdAt: new Date().toISOString()
         };
         state.db.collection("aura_cafe_orders").add(orderRecord).catch(() => {});
       }
 
-      openWhatsApp(`مرحباً اورا كافية، أريد طلب:\n${lines.join("\n")}\n\nالإجمالي التقديري: ${total} ج.م`);
+      openWhatsApp(`مرحباً اورا كافية، أريد طلب:\nكود الاستلام: ${orderCode}\nطريقة الدفع: ${payLabel}\n\n${lines.join("\n")}\n\nالإجمالي التقديري: ${total} ج.م`);
     });
 
     document.getElementById("booking-form").addEventListener("submit", e => {
@@ -925,6 +1009,13 @@
         return;
       }
 
+      const bookWait = checkCooldown("aura_last_booking_ts", 60);
+      if (bookWait > 0) {
+        showToast(`تم إرسال حجزك بالفعل، انتظر ${bookWait} ثانية قبل إرسال حجز جديد`);
+        return;
+      }
+
+      const bookingCode = generateShortCode();
       const booking = {
         name,
         phone,
@@ -932,6 +1023,7 @@
         time,
         guests: Number(guests) || 2,
         type,
+        bookingCode,
         status: "pending",
         confirmed: false,
         createdAt: new Date().toISOString()
@@ -944,8 +1036,8 @@
         persistLocalSiteData();
       }
 
-      const msg = `طلب حجز جديد — اورا كافية\nالاسم: ${name}\nالهاتف: ${phone}\nالتاريخ: ${date}\nالوقت: ${time}\nعدد الضيوف: ${guests}\nنوع المناسبة: ${type}`;
-      showToast("تم تسجيل الحجز وجاري فتح واتساب...");
+      const msg = `طلب حجز جديد — اورا كافية\nكود الحجز: ${bookingCode}\nالاسم: ${name}\nالهاتف: ${phone}\nالتاريخ: ${date}\nالوقت: ${time}\nعدد الضيوف: ${guests}\nنوع المناسبة: ${type}`;
+      showToast(`تم تسجيل الحجز (كود: ${bookingCode}) وجاري فتح واتساب...`);
       openWhatsApp(msg);
     });
 

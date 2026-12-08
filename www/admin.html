@@ -103,7 +103,9 @@ const DEFAULT_SETTINGS = {
   heroFeatured: "آيس سبانيش · 85 ج.م",
   promoVisible: true,
   promoTitle: "مش بس قهوة... جرّب وجبات اورا",
-  promoDesc: "وجبة ستربس مع بطاطس وصوص كاتشب بـ 100 جنيه"
+  promoDesc: "وجبة ستربس مع بطاطس وصوص كاتشب بـ 100 جنيه",
+  instapayAccount: "auracafe@instapay",
+  vodafoneCashNumber: "01012345678"
 };
 
 const DEFAULT_CATEGORIES = [
@@ -549,7 +551,9 @@ function setView() {
           ["facebookUrl", "رابط فيسبوك"],
           ["addressText", "العنوان بالتفصيل"],
           ["shortLocation", "الموقع المختصر"],
-          ["mapsUrl", "رابط خرائط جوجل"]
+          ["mapsUrl", "رابط خرائط جوجل"],
+          ["instapayAccount", "حساب / رقم إنستاباي (InstaPay)"],
+          ["vodafoneCashNumber", "رقم فودافون كاش"]
         ];
 
     v.innerHTML = `
@@ -604,6 +608,7 @@ function setView() {
               <div class="text-sm">
                 <div class="flex items-center gap-2">
                   <b>${esc(b.name || "بدون اسم")}</b>
+                  ${b.bookingCode ? `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-stone-900 text-white" dir="ltr">${esc(b.bookingCode)}</span>` : ""}
                   <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${statusCls}">${statusLabel}</span>
                 </div>
                 <p class="text-xs text-stone-500 mt-1">${esc(b.phone || "")} · ${esc(b.date || "")} · ${esc(b.time || "")} · ${esc(b.guests || "")} أفراد</p>
@@ -651,7 +656,9 @@ function setView() {
             <div class="border-b last:border-b-0 py-3 flex flex-wrap items-center justify-between gap-3">
               <div class="text-sm">
                 <div class="flex items-center gap-2">
+                  ${o.orderCode ? `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-stone-900 text-white" dir="ltr">${esc(o.orderCode)}</span>` : ""}
                   <b>طلب بقيمة ${Number(o.total) || 0} ج.م</b>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">${o.paymentMethod === "instapay" ? "إنستاباي" : o.paymentMethod === "vodafone" ? "فودافون كاش" : "كاش"}</span>
                   <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${stCls}">${stLabel}</span>
                 </div>
                 <p class="text-xs text-stone-600 mt-1">${itemsList || "بدون تفاصيل"}</p>
