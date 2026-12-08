@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة تحكم أورا كافيه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>body{font-family:Cairo,sans-serif;background:#f8f5ef;color:#241b17}input,textarea{outline:none}input:focus,textarea:focus{border-color:#1b4d3e!important;box-shadow:0 0 0 3px #1b4d3e12}.tab.active{background:#1b4d3e;color:white}.panel{background:white;border:1px solid #e9e3dc;border-radius:18px}.btn{background:#1b4d3e;color:white;border-radius:999px;padding:10px 18px;font-weight:800}.btn-dark{background:#241b17;color:white;border-radius:999px;padding:9px 16px;font-weight:800}.field{background:#fbfaf8;border:1px solid #ded8d0;border-radius:12px;padding:11px 13px;width:100%;font-size:13px}.pill{background:#f3eee7;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:800}</style>
+</head>
+<body>
+<div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+ <div class="panel w-full max-w-md p-7 shadow-sm">
+  <div class="text-center mb-6"><div class="text-3xl mb-2">☕</div><h1 class="text-2xl font-black text-emerald-900">لوحة تحكم أورا كافيه</h1><p class="text-xs text-stone-500 mt-2">سجّل الدخول بحساب الإدارة المصرّح به</p></div>
+  <form id="login-form" class="space-y-3"><input id="email" class="field" type="email" autocomplete="username" placeholder="البريد الإلكتروني" required><input id="password" class="field" type="password" autocomplete="current-password" placeholder="كلمة المرور" required><button class="btn w-full" type="submit">دخول لوحة التحكم</button></form>
+  <p id="login-error" class="text-red-600 text-xs mt-3 hidden"></p><p class="text-[11px] text-stone-400 mt-5 text-center">الدخول مخصص لحساب الإدارة فقط</p>
+ </div>
+</div>
+<div id="dashboard" class="hidden min-h-screen">
+ <header class="bg-[#1b4d3e] text-white px-5 py-4 shadow-md"><div class="max-w-6xl mx-auto flex items-center justify-between gap-3"><div><div class="flex items-center gap-2"><h1 class="font-black text-lg">لوحة تحكم أورا كافيه</h1><span id="sync-badge" class="text-[10px] bg-white/15 rounded-full px-3 py-1">جاري الاتصال...</span></div><p class="text-[11px] text-emerald-100">عدّل أي صنف، السعر أو بيانات الموقع فوراً</p></div><button id="logout" class="rounded-full bg-white/15 px-4 py-2 text-xs font-bold">تسجيل الخروج</button></div></header>
+ <main class="max-w-6xl mx-auto p-4 sm:p-6">
+  <nav class="flex flex-wrap gap-2 mb-5"><button class="tab active pill" data-tab="menu">المنيو والأسعار</button><button class="tab pill" data-tab="settings">الواجهة والعروض</button><button class="tab pill" data-tab="contact">التواصل والمكان</button><button class="tab pill" data-tab="bookings">الحجوزات</button><button class="tab pill" data-tab="help">الإعدادات والربط</button></nav>
+  <div id="view"></div>
+ </main>
+</div>
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-stone-900 text-white rounded-full px-5 py-3 text-xs font-bold shadow-lg hidden"></div>
+<script>
+const FIREBASE_CONFIG={apiKey:"AIzaSyATMgOMMjU6cnFqiYzT606UpNEdwz56U0w",authDomain:"aura2026-78ff0.firebaseapp.com",projectId:"aura2026-78ff0",storageBucket:"aura2026-78ff0.firebasestorage.app",messagingSenderId:"80688321452",appId:"1:80688321452:web:0ffd4a1f573e54440ca009"};
+const ADMIN_EMAIL="elkingabanoub80@gmail.com";
+if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+const auth=firebase.auth(),db=firebase.firestore(),docRef=db.collection('aura_cafe').doc('site_data');
+let siteData=null,activeTab='menu',activeCat=null,unsubscribe=null,bookingsUnsub=null,bookingsCache=[];
+const $=id=>document.getElementById(id); const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
+function errText(e){return e?.message||'حدث خطأ غير متوقع'}
+function setView(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));if(!siteData)return;const v=$('view');
+ if(activeTab==='menu'){
+  if(!activeCat||!siteData.categories.some(c=>c.id===activeCat))activeCat=siteData.categories[0]?.id;
+  const cat=siteData.categories.find(c=>c.id===activeCat);if(!cat){v.innerHTML='<div class="panel p-6">لا توجد أقسام في المنيو.</div>';return}
+  v.innerHTML=`<div class="flex flex-wrap gap-2 mb-4">${siteData.categories.map(c=>`<button class="pill ${c.id===activeCat?'bg-[#241b17] text-white':'bg-white border'}" data-cat="${esc(c.id)}">${esc(c.title)}</button>`).join('')}</div>
+  <section class="panel p-4 sm:p-5 mb-4"><h2 class="font-black text-sm text-emerald-900 mb-3">+ إضافة صنف جديد في «${esc(cat.title)}»</h2><form id="add-item" class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input class="field" name="name" placeholder="اسم الصنف" required><input class="field" name="desc" placeholder="وصف مختصر" required><input class="field" name="price" type="number" min="1" placeholder="السعر بالجنيه" required><button class="btn sm:col-span-3 justify-self-start" type="submit">إضافة الصنف</button></form></section>
+  <div class="space-y-3">${(cat.items||[]).map((it,i)=>`<section class="panel p-4 sm:p-5" data-item-card="${esc(it.id)}"><div class="flex flex-wrap justify-between items-center gap-2 mb-3"><b class="text-sm">#${i+1} · ${esc(it.name)}</b><div class="flex gap-2"><button class="pill ${it.available===false?'bg-red-50 text-red-700':'bg-emerald-50 text-emerald-900'}" data-toggle="${esc(it.id)}">${it.available===false?'مخفي مؤقتاً':'متاح للزبائن'}</button><button class="pill bg-red-50 text-red-600" data-delete="${esc(it.id)}">حذف</button></div></div><div class="grid sm:grid-cols-2 gap-2 mb-3"><input class="field" data-name value="${esc(it.name)}" placeholder="اسم الصنف"><input class="field" data-desc value="${esc(it.desc)}" placeholder="الوصف"></div><div class="flex flex-wrap gap-2 mb-3">${(it.variants||[]).map((vr,j)=>`<div class="flex items-center gap-2 bg-[#f4efe8] rounded-xl p-2"><input class="field !w-24 !bg-white" data-vlabel="${j}" value="${esc(vr.label)}" aria-label="اسم الحجم"><input class="field !w-20 !bg-white" data-vprice="${j}" type="number" min="0" value="${Number(vr.price)||0}" aria-label="السعر"><span class="text-xs">ج.م</span></div>`).join('')}</div><button class="btn-dark" data-save="${esc(it.id)}">حفظ تعديل الصنف</button></section>`).join('')}</div>`;
+  $('add-item').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);cat.items=cat.items||[];cat.items.push({id:'item-'+Date.now(),name:f.get('name').trim(),desc:f.get('desc').trim(),available:true,variants:[{label:'عادي',price:Number(f.get('price'))}]});await save();};
+  v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;setView()});
+  v.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{const it=cat.items.find(x=>x.id===b.dataset.toggle);if(it){it.available=it.available===false;await save()}});
+  v.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(confirm('متأكد من حذف الصنف؟')){cat.items=cat.items.filter(x=>x.id!==b.dataset.delete);await save()}});
+  v.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const card=b.closest('[data-item-card]'),it=cat.items.find(x=>x.id===b.dataset.save);if(!it)return;it.name=card.querySelector('[data-name]').value.trim();it.desc=card.querySelector('[data-desc]').value.trim();it.variants=(it.variants||[]).map((vr,j)=>({label:card.querySelector(`[data-vlabel="${j}"]`).value.trim(),price:Number(card.querySelector(`[data-vprice="${j}"]`).value)||0}));await save()});
+ } else if(activeTab==='settings'||activeTab==='contact'){
+  const s=siteData.settings||{},fields=activeTab==='settings'?[['heroBadge','الشارة أعلى الصفحة'],['heroTitle1','العنوان الأول'],['heroTitle2','العنوان الثاني'],['heroDesc','وصف الصفحة'],['heroFeatured','الصنف المميز'],['promoTitle','عنوان العرض'],['promoDesc','وصف العرض']]:[['whatsappNumber','رقم واتساب (دولي بدون +)'],['facebookUrl','رابط فيسبوك'],['addressText','العنوان بالتفصيل'],['shortLocation','الموقع المختصر'],['mapsUrl','رابط خرائط جوجل']];
+  v.innerHTML=`<section class="panel p-5"><h2 class="font-black mb-4">${activeTab==='settings'?'الواجهة والعروض':'التواصل والمكان'}</h2><form id="settings-form" class="grid sm:grid-cols-2 gap-3">${fields.map(([k,l])=>`<label class="text-xs font-bold ${['heroDesc','promoDesc','addressText','mapsUrl'].includes(k)?'sm:col-span-2':''}">${l}<textarea class="field mt-1" name="${k}" rows="${['heroDesc','promoDesc','addressText','mapsUrl'].includes(k)?3:1}">${esc(s[k]||'')}</textarea></label>`).join('')}<button class="btn sm:col-span-2 justify-self-start">حفظ التعديلات</button></form></section>`;
+  $('settings-form').onsubmit=async e=>{e.preventDefault();new FormData(e.target).forEach((val,key)=>siteData.settings[key]=String(val));await save()};
+ } else if(activeTab==='bookings'){
+  const rows=bookingsCache;v.innerHTML=`<section class="panel p-5"><div class="flex justify-between mb-4"><h2 class="font-black">الحجوزات (${rows.length})</h2><span class="text-xs text-stone-500">تظهر الحجوزات المحفوظة حالياً داخل بيانات الموقع</span></div>${rows.length?rows.map((b,i)=>`<div class="border-b py-3 text-sm"><b>${esc(b.name||'بدون اسم')}</b><p class="text-xs text-stone-500 mt-1">${esc(b.phone||'')} · ${esc(b.date||'')} · ${esc(b.time||'')} · ${esc(b.guests||'')} أفراد</p><p class="text-xs mt-1">${esc(b.type||'')}</p></div>`).join(''):'لا توجد حجوزات محفوظة.'}</section>`;
+ } else {v.innerHTML=`<section class="panel p-5 space-y-3"><h2 class="font-black">حالة الربط</h2><p class="text-sm">الموقع ولوحة التحكم يتصلان بمستند Firestore نفسه:</p><code class="block bg-stone-100 p-3 rounded-xl text-xs" dir="ltr">aura_cafe / site_data</code><p class="text-xs text-stone-500">يجب نشر قواعد Firestore الآمنة الموضحة في ملف firestore.rules قبل فتح صلاحية الكتابة. تحديثات المحتوى تصل للأجهزة المتصلة بالإنترنت لحظياً.</p><button id="reload" class="btn">إعادة تحميل البيانات</button></section>`;$('reload').onclick=()=>location.reload()}
+}
+async function save(){try{await docRef.set(siteData);toast('تم الحفظ والمزامنة بنجاح ✓')}catch(e){toast('فشل الحفظ: '+errText(e))}}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;setView()});
+$('login-form').onsubmit=async e=>{e.preventDefault();$('login-error').classList.add('hidden');try{const cred=await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);if((cred.user.email||'').toLowerCase()!==ADMIN_EMAIL){await auth.signOut();throw new Error('هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.')} }catch(err){$('login-error').textContent=errText(err);$('login-error').classList.remove('hidden')}};
+$('logout').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(async user=>{if(!user){if(unsubscribe)unsubscribe();if(bookingsUnsub)bookingsUnsub();$('dashboard').classList.add('hidden');$('login-screen').classList.remove('hidden');return}if((user.email||'').toLowerCase()!==ADMIN_EMAIL){await auth.signOut();return} $('login-screen').classList.add('hidden');$('dashboard').classList.remove('hidden');if(unsubscribe)unsubscribe();if(bookingsUnsub)bookingsUnsub();bookingsUnsub=db.collection('aura_cafe_bookings').orderBy('createdAt','desc').onSnapshot(q=>{bookingsCache=q.docs.map(d=>({id:d.id,...d.data()}));if(activeTab==='bookings')setView()},()=>{});unsubscribe=docRef.onSnapshot(snap=>{if(snap.exists){siteData=snap.data();$('sync-badge').textContent='متصل ومتزامن ✓';setView()}else{$('sync-badge').textContent='لا توجد بيانات بعد';$('view').innerHTML='<div class="panel p-5">لم يتم العثور على aura_cafe/site_data. افتح الموقع مرة واحدة لتهيئة البيانات ثم أعد تحميل الصفحة.</div>'}},err=>{$('sync-badge').textContent='مشكلة في الاتصال';toast(errText(err))})});
+</script>
+</body></html>
