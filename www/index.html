@@ -338,13 +338,13 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.42;
+      opacity: 0.56;
     }
     .hero-bg::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, rgba(9, 9, 11, 0.90) 0%, rgba(9, 9, 11, 0.62) 55%, rgba(9, 9, 11, 0.88) 100%);
+      background: linear-gradient(135deg, rgba(9, 9, 11, 0.84) 0%, rgba(9, 9, 11, 0.48) 55%, rgba(9, 9, 11, 0.84) 100%);
     }
     .hero .container {
       position: relative;
@@ -901,28 +901,34 @@
     .mobile-bottom-nav {
       position: fixed;
       bottom: 0;
-      inset-x: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
       z-index: 300;
       background: rgba(15, 15, 18, 0.96);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border-gold);
       display: flex;
-      justify-content: space-around;
-      padding: 8px 6px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px;
     }
     @media (min-width: 900px) { .mobile-bottom-nav { display: none; } }
     .mobile-bottom-nav a, .mobile-bottom-nav button {
+      flex: 1;
       background: none;
       border: none;
       color: var(--text-secondary);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      justify-content: center;
+      gap: 4px;
       cursor: pointer;
       position: relative;
+      padding: 2px 0;
     }
     .mobile-bottom-nav a:hover, .mobile-bottom-nav button:hover { color: var(--gold-light); }
   </style>
@@ -1036,8 +1042,8 @@
               <span>جودة وتحميص طازج</span>
             </div>
             <div class="stat-item">
-              <strong id="hero-short-loc" style="font-size:0.95rem;">عزبة النخل الغربية</strong>
-              <span>القاهرة</span>
+              <strong id="hero-short-loc" style="font-size:0.9rem;line-height:1.35;">عزبة النخل الغربية · القاهرة</strong>
+              <span>موقعنا</span>
             </div>
           </div>
         </div>
@@ -1357,7 +1363,7 @@
     <button type="button" id="mobile-cart-btn">
       <i data-lucide="shopping-bag" style="width:18px;height:18px;"></i>
       <span>طلباتي</span>
-      <span id="mobile-cart-badge" class="cart-badge" style="top:-4px;left:-8px;">0</span>
+      <span id="mobile-cart-badge" class="cart-badge" style="top:-2px;left:calc(50% - 20px);">0</span>
     </button>
     <a href="#reservation"><i data-lucide="calendar" style="width:18px;height:18px;"></i><span>الحجز</span></a>
     <a href="#contact"><i data-lucide="map-pin" style="width:18px;height:18px;"></i><span>مكاننا</span></a>
