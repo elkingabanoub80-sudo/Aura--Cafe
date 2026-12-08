@@ -662,6 +662,7 @@ function setView() {
                   <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${stCls}">${stLabel}</span>
                 </div>
                 <p class="text-xs text-stone-600 mt-1">${itemsList || "بدون تفاصيل"}</p>
+                ${(o.customerName || o.customerPhone || o.customerAddress || o.notes) ? `<p class="text-[11px] text-stone-500 mt-1">${[o.customerName, o.customerPhone, o.customerAddress, o.notes].filter(Boolean).map(esc).join(" · ")}</p>` : ""}
                 <p class="text-[11px] text-stone-400 mt-1">${esc((o.createdAt || "").replace("T", " ").slice(0, 16))}</p>
               </div>
               <div class="flex flex-wrap gap-1.5">
