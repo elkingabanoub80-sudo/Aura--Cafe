@@ -2,11 +2,8 @@
   "appId": "auracafe.app",
   "appName": "Aura Cafe",
   "webDir": "www",
-  "plugins": {
-    "GoogleAuth": {
-      "scopes": ["profile", "email"],
-      "serverClientId": "80688321452-bggeshsgsuuchtg6soq7g160f9os48d4.apps.googleusercontent.com",
-      "forceCodeForRefreshToken": true
-    }
+  "server": {
+    "url": "https://aura--cafe.pages.dev/?app=1",
+    "cleartext": false
   }
 }
