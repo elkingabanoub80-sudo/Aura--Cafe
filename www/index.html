@@ -489,6 +489,21 @@
       try { localStorage.setItem("aura_cafe_site_data_v1", JSON.stringify(state.siteData)); } catch (_) {}
     }
 
+    function toFirestoreShape(data) {
+      const out = deepClone(data); const cats = {};
+      (out.categories || []).forEach((cat, index) => {
+        const c = { ...cat }; const items = {};
+        (c.items || []).forEach((item, i) => { items[String(item.id || i)] = { ...item }; });
+        c.items = items; cats[String(c.id || index)] = c;
+      });
+      out.categories = cats; return out;
+    }
+    function fromFirestoreShape(data) {
+      const out = deepClone(data || {});
+      if (!Array.isArray(out.categories)) out.categories = Object.entries(out.categories || {}).map(([id, c]) => ({ id, ...c, items: Object.entries(c.items || {}).map(([itemId, item]) => ({ id: item.id || itemId, ...item })) }));
+      return out;
+    }
+
     async function saveSiteData(toastMsg) {
       persistLocalSiteData();
       applySettingsToDOM();
@@ -497,7 +512,7 @@
       updateAdminBookingCount();
       if (state.firebaseEnabled && state.db) {
         try {
-          await state.db.collection("aura_cafe").doc("site_data").set(state.siteData);
+          await state.db.collection("aura_cafe").doc("site_data").set(toFirestoreShape(state.siteData));
           if (toastMsg) showToast(`${toastMsg} (تمت المزامنة سحابياً)`);
         } catch (err) {
           showToast("تم الحفظ محلياً (تعذر الاتصال بالسحابة)");
@@ -519,7 +534,7 @@
             if (doc.exists) {
               const cloud = doc.data();
               if (cloud && cloud.categories && cloud.settings) {
-                state.siteData = cloud;
+                state.siteData = fromFirestoreShape(cloud);
                 persistLocalSiteData();
                 applySettingsToDOM();
                 renderTabs();

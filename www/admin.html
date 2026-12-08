@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <style>body{font-family:Cairo,sans-serif;background:#f8f5ef;color:#241b17}input,textarea{outline:none}input:focus,textarea:focus{border-color:#1b4d3e!important;box-shadow:0 0 0 3px #1b4d3e12}.tab.active{background:#1b4d3e;color:white}.panel{background:white;border:1px solid #e9e3dc;border-radius:18px}.btn{background:#1b4d3e;color:white;border-radius:999px;padding:10px 18px;font-weight:800}.btn-dark{background:#241b17;color:white;border-radius:999px;padding:9px 16px;font-weight:800}.field{background:#fbfaf8;border:1px solid #ded8d0;border-radius:12px;padding:11px 13px;width:100%;font-size:13px}.pill{background:#f3eee7;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:800}</style>
 </head>
 <body>
@@ -128,11 +129,39 @@ function setView(){document.querySelectorAll('.tab').forEach(b=>b.classList.togg
   const rows=bookingsCache;v.innerHTML=`<section class="panel p-5"><div class="flex justify-between mb-4"><h2 class="font-black">الحجوزات (${rows.length})</h2><span class="text-xs text-stone-500">تظهر الحجوزات المحفوظة حالياً داخل بيانات الموقع</span></div>${rows.length?rows.map((b,i)=>`<div class="border-b py-3 text-sm"><b>${esc(b.name||'بدون اسم')}</b><p class="text-xs text-stone-500 mt-1">${esc(b.phone||'')} · ${esc(b.date||'')} · ${esc(b.time||'')} · ${esc(b.guests||'')} أفراد</p><p class="text-xs mt-1">${esc(b.type||'')}</p></div>`).join(''):'لا توجد حجوزات محفوظة.'}</section>`;
  } else {v.innerHTML=`<section class="panel p-5 space-y-3"><h2 class="font-black">حالة الربط</h2><p class="text-sm">الموقع ولوحة التحكم يتصلان بمستند Firestore نفسه:</p><code class="block bg-stone-100 p-3 rounded-xl text-xs" dir="ltr">aura_cafe / site_data</code><p class="text-xs text-stone-500">يجب نشر قواعد Firestore الآمنة الموضحة في ملف firestore.rules قبل فتح صلاحية الكتابة. تحديثات المحتوى تصل للأجهزة المتصلة بالإنترنت لحظياً.</p><button id="reload" class="btn">إعادة تحميل البيانات</button></section>`;$('reload').onclick=()=>location.reload()}
 }
-async function save(){try{await docRef.set(siteData);toast('تم الحفظ والمزامنة بنجاح ✓')}catch(e){toast('فشل الحفظ: '+errText(e))}}
+function toFirestoreShape(data){
+ const out=JSON.parse(JSON.stringify(data));
+ const cats={};
+ (out.categories||[]).forEach((cat,index)=>{
+  const c={...cat}; const items={};
+  (c.items||[]).forEach((item,i)=>{items[String(item.id||i)]={...item};});
+  c.items=items; cats[String(c.id||index)] = c;
+ });
+ out.categories=cats;
+ return out;
+}
+function fromFirestoreShape(data){
+ const out=JSON.parse(JSON.stringify(data||{}));
+ if(!Array.isArray(out.categories)) out.categories=Object.entries(out.categories||{}).map(([id,c])=>({id,...c,items:Object.entries(c.items||{}).map(([itemId,item])=>({id:item.id||itemId,...item}))}));
+ return out;
+}
+async function uploadCategoryImages(data){
+ const storage=firebase.storage();
+ for(const cat of (data.categories||[])){
+  if(typeof cat.image==='string' && cat.image.startsWith('data:image/')){
+   const blob=await (await fetch(cat.image)).blob();
+   const ext=(blob.type.split('/')[1]||'jpeg').replace('jpeg','jpg');
+   const ref=storage.ref(`aura_cafe/category-images/${cat.id}.${ext}`);
+   await ref.put(blob,{contentType:blob.type||'image/jpeg'});
+   cat.image=await ref.getDownloadURL();
+  }
+ }
+}
+async function save(){try{await uploadCategoryImages(siteData);await docRef.set(toFirestoreShape(siteData));toast('تم الحفظ والمزامنة بنجاح ✓')}catch(e){toast('فشل الحفظ: '+errText(e))}}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;setView()});
 const googleProvider=new firebase.auth.GoogleAuthProvider();
 $('google-login').onclick=async()=>{$('login-error').classList.add('hidden');try{const result=await auth.signInWithPopup(googleProvider);const email=(result.user.email||'').toLowerCase();if(email!==ADMIN_EMAIL){await auth.signOut();throw new Error('الحساب المستخدم غير مصرح له. سجّل الدخول باستخدام '+ADMIN_EMAIL)}if(!result.user.emailVerified){await auth.signOut();throw new Error('يرجى استخدام حساب Google الموثّق الخاص بالإدارة.')}}catch(err){$('login-error').textContent=err.code==='auth/unauthorized-domain'?'يجب إضافة نطاق موقع GitHub Pages إلى Authorized domains داخل Firebase Authentication.':err.code==='auth/popup-closed-by-user'?'تم إغلاق نافذة تسجيل الدخول قبل اكتمال العملية.':errText(err);$('login-error').classList.remove('hidden')}};
 $('logout').onclick=()=>auth.signOut();
-auth.onAuthStateChanged(async user=>{if(!user){if(unsubscribe)unsubscribe();if(bookingsUnsub)bookingsUnsub();$('dashboard').classList.add('hidden');$('login-screen').classList.remove('hidden');return}if((user.email||'').toLowerCase()!==ADMIN_EMAIL){await auth.signOut();return} $('login-screen').classList.add('hidden');$('dashboard').classList.remove('hidden');if(unsubscribe)unsubscribe();if(bookingsUnsub)bookingsUnsub();bookingsUnsub=db.collection('aura_cafe_bookings').orderBy('createdAt','desc').onSnapshot(q=>{bookingsCache=q.docs.map(d=>({id:d.id,...d.data()}));if(activeTab==='bookings')setView()},()=>{});unsubscribe=docRef.onSnapshot(snap=>{if(snap.exists){siteData=snap.data();$('sync-badge').textContent='متصل ومتزامن ✓';setView()}else{$('sync-badge').textContent='جاري تهيئة البيانات';$('view').innerHTML='<div class="panel p-5">جاري إنشاء بيانات AURA CAFÉ لأول مرة...</div>';docRef.set(DEFAULT_SITE_DATA).then(()=>toast('تم إنشاء بيانات الموقع بنجاح ✓')).catch(e=>{ $('sync-badge').textContent='تعذر إنشاء البيانات'; $('view').innerHTML='<div class="panel p-5">فشل إنشاء البيانات: '+esc(errText(e))+'</div>'})}},err=>{$('sync-badge').textContent='مشكلة في الاتصال';toast(errText(err))})});
+auth.onAuthStateChanged(async user=>{if(!user){if(unsubscribe)unsubscribe();if(bookingsUnsub)bookingsUnsub();$('dashboard').classList.add('hidden');$('login-screen').classList.remove('hidden');return}if((user.email||'').toLowerCase()!==ADMIN_EMAIL){await auth.signOut();return} $('login-screen').classList.add('hidden');$('dashboard').classList.remove('hidden');if(unsubscribe)unsubscribe();if(bookingsUnsub)bookingsUnsub();bookingsUnsub=db.collection('aura_cafe_bookings').orderBy('createdAt','desc').onSnapshot(q=>{bookingsCache=q.docs.map(d=>({id:d.id,...d.data()}));if(activeTab==='bookings')setView()},()=>{});unsubscribe=docRef.onSnapshot(snap=>{if(snap.exists){siteData=fromFirestoreShape(snap.data());$('sync-badge').textContent='متصل ومتزامن ✓';setView()}else{$('sync-badge').textContent='جاري تهيئة البيانات';$('view').innerHTML='<div class="panel p-5">جاري إنشاء بيانات AURA CAFÉ لأول مرة...</div>';uploadCategoryImages(DEFAULT_SITE_DATA).then(()=>docRef.set(toFirestoreShape(DEFAULT_SITE_DATA))).then(()=>toast('تم إنشاء بيانات الموقع بنجاح ✓')).catch(e=>{ $('sync-badge').textContent='تعذر إنشاء البيانات'; $('view').innerHTML='<div class="panel p-5">فشل إنشاء البيانات: '+esc(errText(e))+'</div>'})}},err=>{$('sync-badge').textContent='مشكلة في الاتصال';toast(errText(err))})});
 </script>
 </body></html>
