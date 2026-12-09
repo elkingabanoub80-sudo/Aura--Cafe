@@ -1765,6 +1765,22 @@ function toast(msg) {
   window._toastTimer = setTimeout(() => $("toast").classList.add("hidden"), 2800);
 }
 
+
+function normalizeEgyptPhone(phone) {
+  let p = String(phone || "").replace(/[\s\-()]/g, "");
+  if (!p) return "";
+  if (p.startsWith("+")) p = p.slice(1);
+  if (p.startsWith("00")) p = p.slice(2);
+  if (p.startsWith("0") && p.length === 11) p = "2" + p;
+  return p;
+}
+function openCustomerWa(phone, text) {
+  const num = normalizeEgyptPhone(phone);
+  if (!num) { toast("العميل لم يسجل رقم هاتف لهذا الطلب"); return; }
+  const url = `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
 function errText(e) {
   if (e && e.code === "permission-denied") return "تم رفض الصلاحية من قواعد Firestore. تأكد من نشر firestore.rules وتسجيل الدخول بالحساب المعتمد.";
   return e?.message || "حدث خطأ غير متوقع";
@@ -2255,6 +2271,7 @@ function setView() {
               </div>
               <div class="flex flex-wrap gap-1.5">
                 <button class="pill bg-emerald-50 text-emerald-800" data-bk-confirm="${esc(b.id)}">تأكيد</button>
+                <button class="pill bg-green-600 text-white" data-bk-wa="${esc(b.id)}">إبلاغ العميل واتساب</button>
                 <button class="pill bg-amber-50 text-amber-800" data-bk-cancel="${esc(b.id)}">إلغاء</button>
                 <button class="pill bg-red-50 text-red-600" data-bk-del="${esc(b.id)}">حذف</button>
               </div>
@@ -2264,6 +2281,20 @@ function setView() {
       </section>
     `;
 
+    v.querySelectorAll("[data-bk-wa]").forEach(b => b.onclick = () => {
+      const bk = bookingsCache.find(x => x.id === b.dataset.bkWa);
+      if (!bk) return;
+      const name = bk.name || "عميلنا العزيز";
+      const code = bk.bookingCode || "";
+      const isConf = bk.status === "confirmed" || bk.confirmed === true;
+      const isCanc = bk.status === "cancelled";
+      const msg = isConf
+        ? `أهلاً ${name}، تم تأكيد حجزك في اورا كافية!\nكود الحجز: ${code}\nالموعد: ${bk.date || ""} الساعة ${bk.time || ""} (${bk.guests || ""} أفراد) ✨`
+        : isCanc
+          ? `أهلاً ${name}، نعتذر لحضرتك، تم إلغاء الحجز كود (${code}) في اورا كافية. تقدر تتواصل معانا لتحديد موعد آخر.`
+          : `أهلاً ${name}، استلمنا طلب حجزك في اورا كافية (كود: ${code}) بتاريخ ${bk.date || ""} الساعة ${bk.time || ""}، وهنأكد معاك التفاصيل حالاً.`;
+      openCustomerWa(bk.phone, msg);
+    });
     v.querySelectorAll("[data-bk-confirm]").forEach(b => b.onclick = async () => {
       try { await bookingsCol.doc(b.dataset.bkConfirm).update({ status: "confirmed", confirmed: true }); toast("تم تأكيد الحجز ✓"); }
       catch (err) { toast(errText(err)); }
@@ -2306,6 +2337,7 @@ function setView() {
               </div>
               <div class="flex flex-wrap gap-1.5">
                 <button class="pill bg-blue-50 text-blue-800" data-ord-prep="${esc(o.id)}">جاري التجهيز</button>
+                <button class="pill bg-green-600 text-white" data-ord-wa="${esc(o.id)}">إبلاغ العميل واتساب</button>
                 <button class="pill bg-emerald-50 text-emerald-800" data-ord-done="${esc(o.id)}">مكتمل</button>
                 <button class="pill bg-red-50 text-red-600" data-ord-del="${esc(o.id)}">حذف</button>
               </div>
@@ -2315,6 +2347,19 @@ function setView() {
       </section>
     `;
 
+    v.querySelectorAll("[data-ord-wa]").forEach(b => b.onclick = () => {
+      const ord = ordersCache.find(x => x.id === b.dataset.ordWa);
+      if (!ord) return;
+      const name = ord.customerName || "عميلنا العزيز";
+      const code = ord.orderCode || "";
+      const st = ord.status || "new";
+      const msg = st === "completed"
+        ? `أهلاً ${name}، طلبك كود (${code}) من اورا كافية جاهز للاستلام الآن ✓`
+        : st === "preparing"
+          ? `أهلاً ${name}، طلبك كود (${code}) من اورا كافية جاري تجهيزه الآن ☕✨`
+          : `أهلاً ${name}، تم استلام طلبك كود (${code}) في اورا كافية بقيمة ${Number(ord.total) || 0} ج.م وجاري مراجعته ✓`;
+      openCustomerWa(ord.customerPhone, msg);
+    });
     v.querySelectorAll("[data-ord-prep]").forEach(b => b.onclick = async () => {
       try { await ordersCol.doc(b.dataset.ordPrep).update({ status: "preparing" }); toast("تم تحديث حالة الطلب ✓"); }
       catch (err) { toast(errText(err)); }
