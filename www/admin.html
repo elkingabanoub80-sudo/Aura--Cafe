@@ -109,36 +109,1631 @@ const DEFAULT_SETTINGS = {
 };
 
 const DEFAULT_CATEGORIES = [
-  { id: "hot", title: "مشروبات ساخنة", subtitle: "قهوة طازجة ومشروبات دافئة على أصولها", imageUrl: "", order: 0, visible: true },
-  { id: "cold", title: "مشروبات باردة", subtitle: "انتعاش القهوة المثلجة والعصائر الفريش", imageUrl: "", order: 1, visible: true },
-  { id: "desserts", title: "حلويات", subtitle: "تحلية تكمل قعدتك مع القهوة", imageUrl: "", order: 2, visible: true },
-  { id: "snacks", title: "وجبات خفيفة", subtitle: "ساندوتشات ووجبات سريعة على مزاجك", imageUrl: "", order: 3, visible: true }
+  {
+    "id": "hot",
+    "title": "مشروبات ساخنة",
+    "subtitle": "قهوة طازجة ومشروبات دافئة على أصولها",
+    "imageUrl": "",
+    "order": 0,
+    "visible": true
+  },
+  {
+    "id": "cold",
+    "title": "مشروبات باردة",
+    "subtitle": "انتعاش القهوة المثلجة والفرابيه",
+    "imageUrl": "",
+    "order": 1,
+    "visible": true
+  },
+  {
+    "id": "smoothies",
+    "title": "سموزي",
+    "subtitle": "سموزي فواكه طبيعية منعشة",
+    "imageUrl": "",
+    "order": 2,
+    "visible": true
+  },
+  {
+    "id": "milkshakes",
+    "title": "ميلك شيك",
+    "subtitle": "ميلك شيك كريمي بنكهات متنوعة",
+    "imageUrl": "",
+    "order": 3,
+    "visible": true
+  },
+  {
+    "id": "fresh_juice",
+    "title": "عصير فريش",
+    "subtitle": "عصائر طبيعية طازجة 100%",
+    "imageUrl": "",
+    "order": 4,
+    "visible": true
+  },
+  {
+    "id": "matcha",
+    "title": "ماتشا سبيشيال",
+    "subtitle": "مشروبات الماتشا المثلجة المميزة",
+    "imageUrl": "",
+    "order": 5,
+    "visible": true
+  },
+  {
+    "id": "non_coffee",
+    "title": "مشروبات بدون كافيين",
+    "subtitle": "موخيتو ومشروبات صيفية منعشة",
+    "imageUrl": "",
+    "order": 6,
+    "visible": true
+  },
+  {
+    "id": "soft_drinks",
+    "title": "سوفت درينك",
+    "subtitle": "مشروبات غازية وطاقة ومياه",
+    "imageUrl": "",
+    "order": 7,
+    "visible": true
+  },
+  {
+    "id": "desserts",
+    "title": "حلويات",
+    "subtitle": "وافل وبان كيك وتشيز كيك ومولتن كيك",
+    "imageUrl": "",
+    "order": 8,
+    "visible": true
+  },
+  {
+    "id": "meals",
+    "title": "وجبات أورا",
+    "subtitle": "وجبات كاملة مع البطاطس والصوص",
+    "imageUrl": "",
+    "order": 9,
+    "visible": true
+  },
+  {
+    "id": "snacks",
+    "title": "الساندوتشات والأطباق",
+    "subtitle": "برجر، ستربس، هوت دوج، كفتة وبطاطس",
+    "imageUrl": "",
+    "order": 10,
+    "visible": true
+  },
+  {
+    "id": "new_aura",
+    "title": "الجديد من كافيه أورا",
+    "subtitle": "أحدث الإضافات الدافئة من أورا",
+    "imageUrl": "",
+    "order": 11,
+    "visible": true
+  },
+  {
+    "id": "extras",
+    "title": "الإضافات",
+    "subtitle": "إضافات مميزة لمشروبك أو حلوياتك",
+    "imageUrl": "",
+    "order": 12,
+    "visible": true
+  }
 ];
 
 const DEFAULT_ITEMS = [
-  { id: "cappuccino", categoryId: "hot", name: "كابتشينو", desc: "قهوة ورغوة حليب", available: true, order: 0, variants: [{ label: "صغير", price: 65 }, { label: "وسط", price: 75 }] },
-  { id: "latte", categoryId: "hot", name: "لاتيه", desc: "قهوة بالحليب", available: true, order: 1, variants: [{ label: "صغير", price: 65 }, { label: "وسط", price: 75 }] },
-  { id: "espresso", categoryId: "hot", name: "إسبريسو", desc: "قهوة مركّزة", available: true, order: 2, variants: [{ label: "سنجل", price: 40 }, { label: "دبل", price: 50 }] },
-  { id: "hot-chocolate", categoryId: "hot", name: "هوت شوكليت", desc: "مشروب شوكولاتة ساخن", available: true, order: 3, variants: [{ label: "عادي", price: 60 }] },
-  { id: "turkish-coffee", categoryId: "hot", name: "قهوة تركي", desc: "قهوة تركي أصيلة", available: true, order: 4, variants: [{ label: "سنجل", price: 40 }, { label: "دبل", price: 50 }] },
-
-  { id: "ice-spanish", categoryId: "cold", name: "آيس سبانيش", desc: "قهوة سبانيش مثلجة", available: true, order: 0, variants: [{ label: "عادي", price: 85 }] },
-  { id: "ice-americano", categoryId: "cold", name: "آيس أمريكانو", desc: "قهوة سوداء مثلجة", available: true, order: 1, variants: [{ label: "عادي", price: 60 }] },
-  { id: "ice-latte", categoryId: "cold", name: "آيس لاتيه", desc: "قهوة وحليب مع الثلج", available: true, order: 2, variants: [{ label: "عادي", price: 60 }] },
-  { id: "lemon-mint", categoryId: "cold", name: "ليمون نعناع", desc: "عصير ليمون بالنعناع", available: true, order: 3, variants: [{ label: "عادي", price: 60 }] },
-  { id: "caramel-frappe", categoryId: "cold", name: "فرابيه كراميل", desc: "فرابيه بنكهة الكراميل", available: true, order: 4, variants: [{ label: "عادي", price: 80 }] },
-
-  { id: "waffle", categoryId: "desserts", name: "وافل", desc: "لوتس، كراميل، نوتيلا أو وايت شوكليت", available: true, order: 0, variants: [{ label: "عادي", price: 80 }] },
-  { id: "molten-cake", categoryId: "desserts", name: "مولتن كيك", desc: "كيك بالشوكولاتة الساخنة", available: true, order: 1, variants: [{ label: "عادي", price: 110 }] },
-  { id: "cheesecake", categoryId: "desserts", name: "تشيز كيك", desc: "فراولة، توت، كراميل أو شوكولاتة", available: true, order: 2, variants: [{ label: "عادي", price: 90 }] },
-  { id: "fruit-jelly", categoryId: "desserts", name: "جيلي فواكه", desc: "حلوى جيلي بالفواكه", available: true, order: 3, variants: [{ label: "عادي", price: 80 }] },
-  { id: "pancake", categoryId: "desserts", name: "بان كيك 8 قطع", desc: "نوتيلا، فستق، لوتس أو كيندر", available: true, order: 4, variants: [{ label: "8 قطع", price: 65 }] },
-
-  { id: "fries", categoryId: "snacks", name: "بطاطس", desc: "بطاطس مقلية مقرمشة", available: true, order: 0, variants: [{ label: "عادي", price: 25 }] },
-  { id: "cheese-burger", categoryId: "snacks", name: "برجر جبنة", desc: "ساندوتش برجر بالجبنة", available: true, order: 1, variants: [{ label: "عادي", price: 70 }] },
-  { id: "plain-burger", categoryId: "snacks", name: "برجر سادة", desc: "ساندوتش برجر", available: true, order: 2, variants: [{ label: "عادي", price: 60 }] },
-  { id: "strips-meal", categoryId: "snacks", name: "وجبة ستربس", desc: "بطاطس و 3 قطع ستربس وصوص كاتشب", available: true, order: 3, variants: [{ label: "وجبة", price: 100 }] },
-  { id: "hot-dog", categoryId: "snacks", name: "هوت دوج", desc: "ساندوتش هوت دوج", available: true, order: 4, variants: [{ label: "عادي", price: 50 }] }
+  {
+    "id": "espresso",
+    "categoryId": "hot",
+    "name": "اسبريسو",
+    "desc": "Espresso — قهوة مركّزة",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "صغير (S)",
+        "price": 40
+      },
+      {
+        "label": "وسط (M)",
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "americano",
+    "categoryId": "hot",
+    "name": "أمريكانو",
+    "desc": "Americano — قهوة أمريكية",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "صغير (S)",
+        "price": 45
+      },
+      {
+        "label": "وسط (M)",
+        "price": 55
+      }
+    ]
+  },
+  {
+    "id": "macchiato",
+    "categoryId": "hot",
+    "name": "ميكاتو",
+    "desc": "Macchiato — إسبريسو مع رغوة حليب",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "صغير (S)",
+        "price": 45
+      },
+      {
+        "label": "وسط (M)",
+        "price": 55
+      }
+    ]
+  },
+  {
+    "id": "latte",
+    "categoryId": "hot",
+    "name": "لاتيه",
+    "desc": "Latte — قهوة بالحليب",
+    "available": true,
+    "order": 3,
+    "variants": [
+      {
+        "label": "صغير (S)",
+        "price": 65
+      },
+      {
+        "label": "وسط (M)",
+        "price": 75
+      }
+    ]
+  },
+  {
+    "id": "cappuccino",
+    "categoryId": "hot",
+    "name": "كابتشينو",
+    "desc": "Cappuccino — قهوة ورغوة حليب",
+    "available": true,
+    "order": 4,
+    "variants": [
+      {
+        "label": "صغير (S)",
+        "price": 65
+      },
+      {
+        "label": "وسط (M)",
+        "price": 75
+      }
+    ]
+  },
+  {
+    "id": "flat-white",
+    "categoryId": "hot",
+    "name": "فلات وايت",
+    "desc": "Flat White — إسبريسو وحليب ناعم",
+    "available": true,
+    "order": 5,
+    "variants": [
+      {
+        "label": "صغير (S)",
+        "price": 75
+      },
+      {
+        "label": "وسط (M)",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "mocha",
+    "categoryId": "hot",
+    "name": "موكا",
+    "desc": "Mocha — قهوة بالشوكولاتة الداكنة",
+    "available": true,
+    "order": 6,
+    "variants": [
+      {
+        "label": "صغير (S)",
+        "price": 75
+      },
+      {
+        "label": "وسط (M)",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "white-mocha",
+    "categoryId": "hot",
+    "name": "وايت موكا",
+    "desc": "White Mocha — قهوة بالشوكولاتة البيضاء",
+    "available": true,
+    "order": 7,
+    "variants": [
+      {
+        "label": "صغير (S)",
+        "price": 75
+      },
+      {
+        "label": "وسط (M)",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "spanish-latte",
+    "categoryId": "hot",
+    "name": "اسبانيش لاتيه",
+    "desc": "Spanish Latte — لاتيه بالحليب المكثف",
+    "available": true,
+    "order": 8,
+    "variants": [
+      {
+        "label": "وسط (M)",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "salted-caramel",
+    "categoryId": "hot",
+    "name": "سولتد كراميل",
+    "desc": "Salted Caramel — قهوة بالكراميل المملح",
+    "available": true,
+    "order": 9,
+    "variants": [
+      {
+        "label": "صغير (S)",
+        "price": 70
+      },
+      {
+        "label": "وسط (M)",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "turkish-coffee",
+    "categoryId": "hot",
+    "name": "قهوة تركي",
+    "desc": "Turkish Coffee — قهوة تركي أصيلة",
+    "available": true,
+    "order": 10,
+    "variants": [
+      {
+        "label": "صغير (S)",
+        "price": 40
+      },
+      {
+        "label": "وسط (M)",
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "french-coffee",
+    "categoryId": "hot",
+    "name": "قهوة فرنساوي",
+    "desc": "French Coffee — قهوة بالحليب",
+    "available": true,
+    "order": 11,
+    "variants": [
+      {
+        "label": "وسط (M)",
+        "price": 55
+      }
+    ]
+  },
+  {
+    "id": "hazelnut-coffee",
+    "categoryId": "hot",
+    "name": "قهوة بندق",
+    "desc": "Hazelnut Coffee — قهوة بنكهة البندق",
+    "available": true,
+    "order": 12,
+    "variants": [
+      {
+        "label": "وسط (M)",
+        "price": 55
+      }
+    ]
+  },
+  {
+    "id": "tea",
+    "categoryId": "hot",
+    "name": "شاي",
+    "desc": "Tea — شاي ساخن",
+    "available": true,
+    "order": 13,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 30
+      }
+    ]
+  },
+  {
+    "id": "flavored-tea",
+    "categoryId": "hot",
+    "name": "شاي فليفر",
+    "desc": "Flavored Tea — شاي بالنكهات",
+    "available": true,
+    "order": 14,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 40
+      }
+    ]
+  },
+  {
+    "id": "herbs",
+    "categoryId": "hot",
+    "name": "أعشاب",
+    "desc": "Herbs — مشروب أعشاب دافئ",
+    "available": true,
+    "order": 15,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 40
+      }
+    ]
+  },
+  {
+    "id": "sahlab",
+    "categoryId": "hot",
+    "name": "سحلب",
+    "desc": "Sahlab — سحلب ساخن",
+    "available": true,
+    "order": 16,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "hot-chocolate",
+    "categoryId": "hot",
+    "name": "هوت شوكليت",
+    "desc": "Hot Chocolate — شوكولاتة ساخنة",
+    "available": true,
+    "order": 17,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "aura-hot-chocolate",
+    "categoryId": "hot",
+    "name": "هوت شوكليت أورا",
+    "desc": "Aura Hot Chocolate — خلطة أورا الخاصة",
+    "available": true,
+    "order": 18,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 75
+      }
+    ]
+  },
+  {
+    "id": "ice-latte",
+    "categoryId": "cold",
+    "name": "ايس لاتيه",
+    "desc": "Iced Latte — قهوة وحليب مثلج",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "ice-americano",
+    "categoryId": "cold",
+    "name": "ايس أمريكانو",
+    "desc": "Iced Americano — قهوة سوداء مثلجة",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "ice-spanish",
+    "categoryId": "cold",
+    "name": "ايس اسبانيش",
+    "desc": "Iced Spanish — سبانيش لاتيه مثلج",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "ice-pistachio",
+    "categoryId": "cold",
+    "name": "ايس فسدق لاتيه",
+    "desc": "Iced Pistachio — لاتيه مثلج بالفستق",
+    "available": true,
+    "order": 3,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "ice-tea",
+    "categoryId": "cold",
+    "name": "ايس تي",
+    "desc": "Iced Tea — شاي مثلج منعش",
+    "available": true,
+    "order": 4,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 55
+      }
+    ]
+  },
+  {
+    "id": "frappe",
+    "categoryId": "cold",
+    "name": "فرابية",
+    "desc": "Frappé — فرابيه كلاسيك",
+    "available": true,
+    "order": 5,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "caramel-frappe",
+    "categoryId": "cold",
+    "name": "فرابية كراميل",
+    "desc": "Caramel Frappé — فرابيه بنكهة الكراميل",
+    "available": true,
+    "order": 6,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "caramel-coffee-frappe",
+    "categoryId": "cold",
+    "name": "فرابية كافي كراميل",
+    "desc": "Caramel Coffee Frappé — فرابيه قهوة وكراميل",
+    "available": true,
+    "order": 7,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 90
+      }
+    ]
+  },
+  {
+    "id": "mocha-frappe",
+    "categoryId": "cold",
+    "name": "فرابية موكا",
+    "desc": "Mocha Frappé — فرابيه بالشوكولاتة",
+    "available": true,
+    "order": 8,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "white-mocha-frappe",
+    "categoryId": "cold",
+    "name": "فرابية وايت موكا",
+    "desc": "White Mocha Frappé — فرابيه وايت موكا",
+    "available": true,
+    "order": 9,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "lotus-frappe",
+    "categoryId": "cold",
+    "name": "فرابية لوتس",
+    "desc": "Lotus Frappé — فرابيه باللوتس",
+    "available": true,
+    "order": 10,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 90
+      }
+    ]
+  },
+  {
+    "id": "pistachio-frappe",
+    "categoryId": "cold",
+    "name": "فرابية فسدق",
+    "desc": "Pistachio Frappé — فرابيه بالفستق",
+    "available": true,
+    "order": 11,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 90
+      }
+    ]
+  },
+  {
+    "id": "sm-mango",
+    "categoryId": "smoothies",
+    "name": "سموزي مانجو",
+    "desc": "Mango Smoothie",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 75
+      }
+    ]
+  },
+  {
+    "id": "sm-mango-bashout",
+    "categoryId": "smoothies",
+    "name": "سموزي مانجو باشوت",
+    "desc": "Mango Bashout Smoothie",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "sm-mango-kiwi",
+    "categoryId": "smoothies",
+    "name": "سموزي مانجو كيوي",
+    "desc": "Mango Kiwi Smoothie",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "sm-blueberry",
+    "categoryId": "smoothies",
+    "name": "سموزي بلوبيري",
+    "desc": "Blueberry Smoothie",
+    "available": true,
+    "order": 3,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "sm-strawberry",
+    "categoryId": "smoothies",
+    "name": "سموزي فراولة",
+    "desc": "Strawberry Smoothie",
+    "available": true,
+    "order": 4,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "sm-kiwi",
+    "categoryId": "smoothies",
+    "name": "سموزي كيوي",
+    "desc": "Kiwi Smoothie",
+    "available": true,
+    "order": 5,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "sm-rasberry",
+    "categoryId": "smoothies",
+    "name": "سموزي راس بيري ليمنت",
+    "desc": "Ras Berry Lement Smoothie",
+    "available": true,
+    "order": 6,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 75
+      }
+    ]
+  },
+  {
+    "id": "sm-special-aura",
+    "categoryId": "smoothies",
+    "name": "سموزي اسبشيال أورا",
+    "desc": "Special Aura Smoothie",
+    "available": true,
+    "order": 7,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 90
+      }
+    ]
+  },
+  {
+    "id": "sm-pineapple",
+    "categoryId": "smoothies",
+    "name": "سموزي أناناس",
+    "desc": "Pineapple Smoothie",
+    "available": true,
+    "order": 8,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "sm-watermelon",
+    "categoryId": "smoothies",
+    "name": "سموزي بطيخ",
+    "desc": "Watermelon Smoothie",
+    "available": true,
+    "order": 9,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "ms-vanilla",
+    "categoryId": "milkshakes",
+    "name": "ميلك شيك فانيليا",
+    "desc": "Vanilla Milk Shake",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "ms-mango",
+    "categoryId": "milkshakes",
+    "name": "ميلك شيك مانجو",
+    "desc": "Mango Milk Shake",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "ms-strawberry",
+    "categoryId": "milkshakes",
+    "name": "ميلك شيك فراولة",
+    "desc": "Strawberry Milk Shake",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "ms-passion",
+    "categoryId": "milkshakes",
+    "name": "ميلك شيك باشون",
+    "desc": "Passion Fruit Milk Shake",
+    "available": true,
+    "order": 3,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "ms-oreo",
+    "categoryId": "milkshakes",
+    "name": "ميلك شيك أوريو",
+    "desc": "Oreo Milk Shake",
+    "available": true,
+    "order": 4,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "ms-hohos",
+    "categoryId": "milkshakes",
+    "name": "ميلك شيك هوهوز",
+    "desc": "Hoho's Milk Shake",
+    "available": true,
+    "order": 5,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "ms-twinks",
+    "categoryId": "milkshakes",
+    "name": "ميلك شيك توينكز",
+    "desc": "Twinks Milk Shake",
+    "available": true,
+    "order": 6,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "ms-lotus",
+    "categoryId": "milkshakes",
+    "name": "ميلك شيك لوتس",
+    "desc": "Lotus Milk Shake",
+    "available": true,
+    "order": 7,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "ms-pistachio",
+    "categoryId": "milkshakes",
+    "name": "ميلك شيك فسدق",
+    "desc": "Pistachio Milk Shake",
+    "available": true,
+    "order": 8,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "ms-special-aura",
+    "categoryId": "milkshakes",
+    "name": "ميلك شيك اسبشيال أورا",
+    "desc": "Special Aura Milk Shake",
+    "available": true,
+    "order": 9,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 90
+      }
+    ]
+  },
+  {
+    "id": "lemon-mint",
+    "categoryId": "fresh_juice",
+    "name": "ليمون نعناع",
+    "desc": "Lemon Mint — عصير ليمون بالنعناع الطازج",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "fj-mango",
+    "categoryId": "fresh_juice",
+    "name": "عصير مانجو",
+    "desc": "Fresh Mango Juice",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "fj-orange",
+    "categoryId": "fresh_juice",
+    "name": "عصير برتقال",
+    "desc": "Fresh Orange Juice",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "fj-guava",
+    "categoryId": "fresh_juice",
+    "name": "عصير جوافة",
+    "desc": "Fresh Guava Juice",
+    "available": true,
+    "order": 3,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "fj-strawberry",
+    "categoryId": "fresh_juice",
+    "name": "عصير فراولة",
+    "desc": "Fresh Strawberry Juice",
+    "available": true,
+    "order": 4,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "fj-watermelon",
+    "categoryId": "fresh_juice",
+    "name": "عصير بطيخ",
+    "desc": "Fresh Watermelon Juice",
+    "available": true,
+    "order": 5,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "ice-matcha-frappe",
+    "categoryId": "matcha",
+    "name": "ايس ماتشا فرابيه",
+    "desc": "Iced Matcha Frappé",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "ice-coconut-matcha",
+    "categoryId": "matcha",
+    "name": "ايس كوكنت ماتشا",
+    "desc": "Iced Coconut Matcha",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "ice-spanish-matcha",
+    "categoryId": "matcha",
+    "name": "ايس سبانيش ماتشا",
+    "desc": "Iced Spanish Matcha",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 90
+      }
+    ]
+  },
+  {
+    "id": "ice-seasalt-matcha",
+    "categoryId": "matcha",
+    "name": "ايس سي سولتد ماتشا",
+    "desc": "Iced Sea Salted Matcha",
+    "available": true,
+    "order": 3,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 90
+      }
+    ]
+  },
+  {
+    "id": "ice-honey-matcha",
+    "categoryId": "matcha",
+    "name": "ايس ماتشا بالعسل",
+    "desc": "Iced Honey Matcha",
+    "available": true,
+    "order": 4,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "mojito-classic",
+    "categoryId": "non_coffee",
+    "name": "موخيتو كلاسيك",
+    "desc": "Classic Mojito",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "fizzy-kiwi",
+    "categoryId": "non_coffee",
+    "name": "فيزي كيوي",
+    "desc": "Fizzy Kiwi",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "fizzy-passion",
+    "categoryId": "non_coffee",
+    "name": "فيزي باشون",
+    "desc": "Fizzy Passion",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "pina-colada",
+    "categoryId": "non_coffee",
+    "name": "بينا كولادا",
+    "desc": "Pina Colada",
+    "available": true,
+    "order": 3,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 85
+      }
+    ]
+  },
+  {
+    "id": "mojito-redbull",
+    "categoryId": "non_coffee",
+    "name": "موخيتو ريد بول",
+    "desc": "Redbull Mojito",
+    "available": true,
+    "order": 4,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 135
+      }
+    ]
+  },
+  {
+    "id": "pink-lemon",
+    "categoryId": "non_coffee",
+    "name": "بينك ليمون",
+    "desc": "Pink Lemon",
+    "available": true,
+    "order": 5,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 75
+      }
+    ]
+  },
+  {
+    "id": "sunshine-flavors",
+    "categoryId": "non_coffee",
+    "name": "صن شين فليفرز",
+    "desc": "Sunshine Flavors",
+    "available": true,
+    "order": 6,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "redbull",
+    "categoryId": "soft_drinks",
+    "name": "ريد بول",
+    "desc": "Redbull",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "fury",
+    "categoryId": "soft_drinks",
+    "name": "فيوري",
+    "desc": "Fury",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "toast-drink",
+    "categoryId": "soft_drinks",
+    "name": "توست",
+    "desc": "Toast",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 45
+      }
+    ]
+  },
+  {
+    "id": "pepsi-seven",
+    "categoryId": "soft_drinks",
+    "name": "بيبسي / سفن",
+    "desc": "Pepsi - Seven",
+    "available": true,
+    "order": 3,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 45
+      }
+    ]
+  },
+  {
+    "id": "water",
+    "categoryId": "soft_drinks",
+    "name": "مياه",
+    "desc": "Water — مياه معدنية",
+    "available": true,
+    "order": 4,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 15
+      }
+    ]
+  },
+  {
+    "id": "cheesecake",
+    "categoryId": "desserts",
+    "name": "تشيز كيك",
+    "desc": "فراولة + توت + كراميل / شوكلت + لوتس + فسدق",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 90
+      }
+    ]
+  },
+  {
+    "id": "molten-cake",
+    "categoryId": "desserts",
+    "name": "مولتن كيك",
+    "desc": "Molten Cake — كيك بالشوكولاتة الساخنة",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 110
+      }
+    ]
+  },
+  {
+    "id": "waffle",
+    "categoryId": "desserts",
+    "name": "وافل",
+    "desc": "لوتس + كراميل + نوتيلا + وايت شوكلت",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "half-waffle",
+    "categoryId": "desserts",
+    "name": "وافل نص ونص",
+    "desc": "Half & Half Waffle",
+    "available": true,
+    "order": 3,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "four-waffle",
+    "categoryId": "desserts",
+    "name": "وافل فور",
+    "desc": "Four-Flavor Waffle — أربع نكهات",
+    "available": true,
+    "order": 4,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 90
+      }
+    ]
+  },
+  {
+    "id": "oreo-waffle",
+    "categoryId": "desserts",
+    "name": "وافل أورا",
+    "desc": "Oreo Waffle",
+    "available": true,
+    "order": 5,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 90
+      }
+    ]
+  },
+  {
+    "id": "pancake",
+    "categoryId": "desserts",
+    "name": "بان كيك",
+    "desc": "نوتيلا + فستق / لوتس + كيندر",
+    "available": true,
+    "order": 6,
+    "variants": [
+      {
+        "label": "8 قطع",
+        "price": 65
+      },
+      {
+        "label": "16 قطعة",
+        "price": 110
+      },
+      {
+        "label": "25 قطعة",
+        "price": 200
+      }
+    ]
+  },
+  {
+    "id": "fruit-jelly",
+    "categoryId": "desserts",
+    "name": "جيلي فواكه",
+    "desc": "Fruit Jelly",
+    "available": true,
+    "order": 7,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "strips-meal",
+    "categoryId": "meals",
+    "name": "وجبة ستربس",
+    "desc": "بطاطس - 3 قطع ستربس - صوص كاتشب",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "وجبة",
+        "price": 100
+      }
+    ]
+  },
+  {
+    "id": "pane-meal",
+    "categoryId": "meals",
+    "name": "وجبة بانيه",
+    "desc": "بطاطس - 3 قطع بانيه - صوص",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "وجبة",
+        "price": 120
+      }
+    ]
+  },
+  {
+    "id": "cordon-bleu-meal",
+    "categoryId": "meals",
+    "name": "وجبة جوردن بلو",
+    "desc": "بطاطس - جوردن بلو",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "وجبة",
+        "price": 120
+      }
+    ]
+  },
+  {
+    "id": "plain-burger",
+    "categoryId": "snacks",
+    "name": "برجر سادة",
+    "desc": "ساندوتش برجر سادة",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "strips",
+    "categoryId": "snacks",
+    "name": "ستربس",
+    "desc": "ساندوتش ستربس",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "cheese-burger",
+    "categoryId": "snacks",
+    "name": "برجر جبنة",
+    "desc": "ساندوتش برجر بالجبنة",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "cheese-strips",
+    "categoryId": "snacks",
+    "name": "ستربس جبنة",
+    "desc": "ساندوتش ستربس بالجبنة",
+    "available": true,
+    "order": 3,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "fries",
+    "categoryId": "snacks",
+    "name": "بطاطس",
+    "desc": "ساندوتش بطاطس",
+    "available": true,
+    "order": 4,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 25
+      }
+    ]
+  },
+  {
+    "id": "cheese-fries",
+    "categoryId": "snacks",
+    "name": "بطاطس بالجبنة",
+    "desc": "ساندوتش بطاطس بالجبنة",
+    "available": true,
+    "order": 5,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 35
+      }
+    ]
+  },
+  {
+    "id": "fries-packet",
+    "categoryId": "snacks",
+    "name": "باكت بطاطس",
+    "desc": "باكت بطاطس مقلية",
+    "available": true,
+    "order": 6,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 25
+      }
+    ]
+  },
+  {
+    "id": "cheese-fries-packet",
+    "categoryId": "snacks",
+    "name": "باكت بطاطس جبنة",
+    "desc": "باكت بطاطس بالجبنة",
+    "available": true,
+    "order": 7,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 35
+      }
+    ]
+  },
+  {
+    "id": "hot-dog",
+    "categoryId": "snacks",
+    "name": "هوت دوج",
+    "desc": "ساندوتش هوت دوج",
+    "available": true,
+    "order": 8,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "kofta",
+    "categoryId": "snacks",
+    "name": "كفتة",
+    "desc": "ساندوتش كفتة",
+    "available": true,
+    "order": 9,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 70
+      }
+    ]
+  },
+  {
+    "id": "pane",
+    "categoryId": "snacks",
+    "name": "بانيه",
+    "desc": "ساندوتش بانيه",
+    "available": true,
+    "order": 10,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 80
+      }
+    ]
+  },
+  {
+    "id": "white-sauce",
+    "categoryId": "snacks",
+    "name": "وايت صوص",
+    "desc": "طبق وايت صوص",
+    "available": true,
+    "order": 11,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 120
+      }
+    ]
+  },
+  {
+    "id": "sweet-savory-potato",
+    "categoryId": "new_aura",
+    "name": "بطاطا حلوة وحادق",
+    "desc": "بطاطا حلوة وحادق على طريقة أورا",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "belila",
+    "categoryId": "new_aura",
+    "name": "بليلة",
+    "desc": "بليلة ساخنة بالمكسرات واللبن",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "hommos-elsham",
+    "categoryId": "new_aura",
+    "name": "حمص الشام",
+    "desc": "حمص الشام الساخن بالليمون",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "عادي",
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "extra-flavor",
+    "categoryId": "extras",
+    "name": "اكسترا فليفر",
+    "desc": "إضافة نكهة للمشروب",
+    "available": true,
+    "order": 0,
+    "variants": [
+      {
+        "label": "إضافة",
+        "price": 25
+      }
+    ]
+  },
+  {
+    "id": "extra-espresso",
+    "categoryId": "extras",
+    "name": "اكسترا شوت اسبريسو",
+    "desc": "شوت إسبريسو إضافي",
+    "available": true,
+    "order": 1,
+    "variants": [
+      {
+        "label": "إضافة",
+        "price": 25
+      }
+    ]
+  },
+  {
+    "id": "extra-milk",
+    "categoryId": "extras",
+    "name": "اكسترا لبن",
+    "desc": "إضافة حليب",
+    "available": true,
+    "order": 2,
+    "variants": [
+      {
+        "label": "إضافة",
+        "price": 20
+      }
+    ]
+  },
+  {
+    "id": "extra-sauce",
+    "categoryId": "extras",
+    "name": "اكسترا صوص",
+    "desc": "إضافة صوص",
+    "available": true,
+    "order": 3,
+    "variants": [
+      {
+        "label": "إضافة",
+        "price": 25
+      }
+    ]
+  },
+  {
+    "id": "ice-cream-3",
+    "categoryId": "extras",
+    "name": "ايس كريم 3 بولة",
+    "desc": "3 بولات آيس كريم",
+    "available": true,
+    "order": 4,
+    "variants": [
+      {
+        "label": "3 بولات",
+        "price": 50
+      }
+    ]
+  }
 ];
 
 if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
@@ -253,6 +1848,41 @@ async function seedMissingDefaults() {
   }
 }
 
+
+async function syncFullMenuDefaults() {
+  if (seedingInProgress) return;
+  if (!confirm("سيتم إضافة وتحديث جميع أقسام وأصناف المنيو الكامل (13 قسم و105 صنف) بالأسعار الرسمية في Firestore بدون حذف أصنافك المخصصة. متابعة؟")) return;
+  seedingInProgress = true;
+  try {
+    const batch = db.batch();
+    DEFAULT_CATEGORIES.forEach(cat => {
+      batch.set(catsCol.doc(cat.id), {
+        title: cat.title,
+        subtitle: cat.subtitle,
+        imageUrl: cat.imageUrl || "",
+        order: Number(cat.order) || 0,
+        visible: cat.visible !== false
+      }, { merge: true });
+    });
+    DEFAULT_ITEMS.forEach(it => {
+      batch.set(itemsCol.doc(it.id), {
+        categoryId: it.categoryId,
+        name: it.name,
+        desc: it.desc,
+        available: it.available !== false,
+        order: Number(it.order) || 0,
+        variants: sanitizeVariants(it.variants)
+      }, { merge: true });
+    });
+    await batch.commit();
+    toast("تمت مزامنة المنيو الكامل (105 صنف) بنجاح ✓");
+  } catch (e) {
+    toast("تعذر المزامنة: " + errText(e));
+  } finally {
+    seedingInProgress = false;
+  }
+}
+
 function renderStats() {
   const availableCount = itemsCache.filter(i => i.available !== false).length;
   const hiddenCount = itemsCache.length - availableCount;
@@ -298,6 +1928,14 @@ function setView() {
       .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
     v.innerHTML = `
+      ${itemsCache.length < DEFAULT_ITEMS.length ? `
+      <div class="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3 bg-amber-50 border-amber-200">
+        <div>
+          <p class="font-black text-sm text-amber-900">تحديث المنيو الرقمي الكامل متاح (${DEFAULT_ITEMS.length} صنف)</p>
+          <p class="text-xs text-amber-800">قاعدة البيانات تحتوي حالياً على ${itemsCache.length} صنف فقط. اضغط للمزامنة الفورية بالأسعار الجديدة.</p>
+        </div>
+        <button type="button" id="sync-full-menu-btn" class="btn">مزامنة المنيو الكامل</button>
+      </div>` : ""}
       <div class="flex flex-wrap gap-2 mb-4">
         ${sortedCats.map(c => `<button class="pill ${c.id === activeCat ? "bg-[#241b17] text-white" : "bg-white border"}" data-cat="${esc(c.id)}">${esc(c.title)}</button>`).join("")}
       </div>
@@ -366,6 +2004,7 @@ function setView() {
       </div>
     `;
 
+    if ($("sync-full-menu-btn")) $("sync-full-menu-btn").onclick = syncFullMenuDefaults;
     v.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; setView(); });
 
     $("add-item").onsubmit = async e => {
@@ -703,12 +2342,14 @@ function setView() {
         </div>
         <div class="flex flex-wrap gap-2 pt-2">
           <button id="seed-btn" class="btn">تهيئة البيانات الافتراضية الناقصة</button>
+          <button id="sync-full-menu-help-btn" class="btn bg-amber-700">مزامنة المنيو الكامل (105 صنف)</button>
           <button id="export-btn" class="btn-dark">تصدير نسخة احتياطية (JSON)</button>
           <button id="reload-btn" class="pill">إعادة تحميل الصفحة</button>
         </div>
       </section>
     `;
     $("seed-btn").onclick = seedMissingDefaults;
+    $("sync-full-menu-help-btn").onclick = syncFullMenuDefaults;
     $("reload-btn").onclick = () => location.reload();
     $("export-btn").onclick = () => {
       const backup = { exportedAt: new Date().toISOString(), settings: settingsCache, categories: categoriesCache, items: itemsCache, bookings: bookingsCache, orders: ordersCache };
